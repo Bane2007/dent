@@ -11,7 +11,7 @@ Two cars crash, two drivers tell two stories. Tap the dents, put the cars where 
 
 ## Tests
 - `node research/real3d.mjs`: three real staged crashes (RICSAC, 1978, US DOT). The true story fit best in tests 8 and 12. In test 4 it came first in one run and a close second (2.44 against 2.33) after a later timing change. No true story would be rejected. Positions and dents were read by eye off published figures, and the engine was developed while looking at these tests, so this is not an independent check.
-- `node research/trust.mjs`: 25 simulated crashes with blurred human-like input: 0 of 15 honest "I was stopped" claims rejected, 12 of 35 false ones caught. The 0.75 gap was chosen from this same run, none of the 25 included a flip, and the same physics made and judged the crashes. Real life will be harder.
+- `SEED=20000 MS=330000 N=20 node research/trust.mjs`: 108 new simulated crashes with blurred human-like input, not used to choose any setting: 1 of 63 honest "I was stopped" claims rejected, 54 of 153 false ones caught. Only 8 of the crashes included a flip. The same physics made and judged the crashes, so real life will be harder.
 - `node research/flip.mjs`, `flipfind.mjs`: cars can end on their side or roof, and the search can find such crashes.
 - Speeds are rough, so the app uses words, not numbers.
 
