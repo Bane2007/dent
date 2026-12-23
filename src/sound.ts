@@ -1,0 +1,7 @@
+// All sound is made in code: no files, no licences.
+let ac: AudioContext | null = null
+const noise = (t: number, len: number, f: number, q: number, v: number, type: BiquadFilterType = 'lowpass') => { const a = ac!, b = a.createBuffer(1, a.sampleRate * len, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; s.connect(fl).connect(g).connect(a.destination); s.start(t) }
+const boom = (t: number, f: number, v: number) => { const a = ac!, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(28, t + .3); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .45); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .5) }
+export const wake = () => { ac ??= new AudioContext(); void ac.resume() }
+export const thump = (k: number) => { if (!ac) return; const t = ac.currentTime; boom(t, 120, .3 + k * .5); noise(t, .16 + k * .3, 900 + k * 1500, 1, .25 + k * .5) }
+export const crash = () => { if (!ac) return; const t = ac.currentTime; boom(t, 95, .9); noise(t, .9, 2400, .7, .8); noise(t + .02, .5, 700, 3, .7, 'bandpass'); for (let i = 0; i < 14; i++) noise(t + .08 + Math.random() * .9, .07, 5200 + Math.random() * 4000, 9, .16, 'bandpass') }

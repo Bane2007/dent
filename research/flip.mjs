@@ -1,0 +1,3 @@
+import { run } from '../src/crash3d.ts'; import { draw, setup, lieOf } from '../src/infer3d.ts'; import { random } from '../src/engine.ts'
+const r = random(9), S = { L: 4.75, W: 1.95, H: 1.75, m: 2150 }, C = { L: 4.5, W: 1.85, H: 1.42, m: 1500 }, c = {}; let n = 0
+for (let i = 0; i < 1500; i++) { const e = { a: C, b: i % 2 ? S : C, dentsA: [{ x: 2.25, y: 0, z: .5, d: .4 }], dentsB: [{ x: 0, y: .95, z: .5, d: .4 }], mu: [.6, .85], restA: { lie: 'side' }, restB: { lie: 'side' } }, s = setup(draw(r, e, 'both'), e), o = s && run(s); if (!o) continue; n++; const k = o.rest.map(q => lieOf(q.up)).join('+') + (o.settled ? '' : ' (still moving)'); c[k] = (c[k] ?? 0) + 1 } console.log(n, c)

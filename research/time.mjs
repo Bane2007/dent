@@ -1,0 +1,2 @@
+import { endings } from '../src/engine.ts'
+const c=(d,p)=>({L:4.5,W:1.86,m:1500,dent:d,depth:p,width:1.4});for(const [n,a,b] of [['front/rear',[2.25,0],[-2.25,0]],['front/side',[2.25,0],[.7,-.93]],['front/front',[2.25,.6],[2.25,.6]],['side/side',[.7,.93],[-.7,.93]],['rear/rear',[-2.25,0],[-2.25,0]],['side/rear',[.7,.93],[-2.25,.6]]])for(const p of [.1,.45]){const t=Date.now(),e=endings(c(a,p),c(b,p));console.log(n,p,e.length,'pictures',Date.now()-t,'ms')}

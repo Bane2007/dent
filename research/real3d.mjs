@@ -1,0 +1,8 @@
+import { find } from '../src/infer3d.ts'; import { CASES } from '../src/cases.ts'; import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads'; import { fileURLToPath } from 'node:url'
+// dents as rows of taps, read off the published damage drawings
+const row = (n, f) => Array.from({ length: n }, (_, i) => f(n < 2 ? 0 : i / (n - 1)))
+const D = { '4': [row(3, u => ({ x: 2.7, y: -.95 + 1.3 * u, z: .55, d: .6 - .5 * u })), row(3, u => ({ x: -2.15, y: -.7 + 1.4 * u, z: .55, d: .5 - .2 * u }))],
+  '8': [row(4, u => ({ x: 2.6, y: -.9 + 1.8 * u, z: .55, d: .14 })), row(4, u => ({ x: 1.6 - 2.5 * u, y: -.965, z: .55, d: .22 }))], '12': [row(3, u => ({ x: 2.7, y: .95 - .8 * u, z: .55, d: .75 - .45 * u })), row(3, u => ({ x: 2.23, y: .8 - .8 * u, z: .55, d: .75 - .45 * u }))] }
+if (isMainThread) { const J = Object.keys(D).flatMap(k => ['A', 'B', 'both'].map(s => new Promise(r => new Worker(fileURLToPath(import.meta.url), { workerData: { k, s } }).on('message', r)))); for (const l of await Promise.all(J)) console.log(l) }
+else { const { k, s } = workerData, c = CASES[k], S = c.scene, q = x => ({ L: x.L, W: x.W, H: 1.4, m: x.m }), t = Date.now(), r = find({ a: q(S.a), b: q(S.b), dentsA: D[k][0], dentsB: D[k][1], restA: { ...S.restA, lie: 'wheels' }, restB: { ...S.restB, lie: 'wheels' }, hit: S.hit, mu: [.55, .85] }, s), f = a => a.map(v => (v / .44704).toFixed(0)).join('/')
+  parentPort.postMessage(`test ${k} ${c.truth === s ? 'TRUE ' : 'false'} ${s.padEnd(4)} misfit ${r.misfit.toFixed(2)} (place ${r.parts.place.toFixed(1)} dents ${r.parts.dentA.toFixed(1)} ${r.parts.dentB.toFixed(1)}) A ${f(r.va)} B ${f(r.vb)} real ${c.mph} | ${r.sims} sims ${((Date.now() - t) / 1000).toFixed(0)}s`) }
