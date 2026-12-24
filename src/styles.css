@@ -22,3 +22,4 @@ h1{font-weight:850;font-stretch:118%;font-size:clamp(30px,5.4vw,62px);line-heigh
 .still>*{animation:none!important}
 .s3:has(#lie) h1{max-width:none}.s3:has(#lie){gap:10px}
 .s3:not(:has(#lie)){background:#07080cb8}
+.fit{list-style:none;padding:0;display:grid;gap:6px;width:min(420px,100%);font-size:14px;color:#d3d8e0}.fit li{display:grid;grid-template-columns:112px 1fr 76px;gap:10px;align-items:center;text-align:left}.fit i{height:8px;border-radius:9px;background:#ffffff1f;overflow:hidden}.fit b{display:block;height:100%;border-radius:9px;background:#ffffff8a}.fit .me{color:#fff;font-weight:750}.fit .me b{background:#fff}.fit em{font-style:normal;text-align:right}
