@@ -50,7 +50,7 @@ Then open http://localhost:5230.
 - `SEED=20000 MS=330000 N=20 node research/trust.mjs`: 108 new simulated crashes with blurred human-like input, not used to choose any setting: 1 of 63 honest "I was stopped" claims rejected, 54 of 153 false ones caught. Only 8 of the crashes included a flip. The same physics made and judged the crashes, so real life will be harder.
 - `node research/flip.mjs`, `flipfind.mjs`: cars can end on their side or roof, and the search can find such crashes.
 - Speeds are rough, so the app uses words, not numbers.
-- Neural network (`research/brain/RESULTS.md`): on 40,000 held-out simulated crashes it names who was stopped 76.3% of the time (chance is 33%). When it is above 80% sure (44% of crashes) it is right 89.1% of the time. Most misses are crashes where the slower car was barely moving. It has never seen a real crash, so the physics search makes the final call.
+- Neural network (`research/brain/RESULTS.md`): on 40,000 held-out simulated crashes it names who was stopped 75.8% of the time (chance is 33%). When it is above 80% sure (44% of crashes) it is right 89.1% of the time. Most misses are crashes where the slower car was barely moving. It has never seen a real crash, so the physics search makes the final call.
 
 ## Responsible by design
 - Runs on your device. Crash evidence is not uploaded.

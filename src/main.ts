@@ -16,7 +16,7 @@ const side = () => innerWidth >= 900 && innerWidth / innerHeight > 1.15
 const shoot = (x: number, z: number, w: number, az: number, el: number, snap = false, lift = 0) => aim0(x, z, w, az, el, snap, side() ? 0 : lift)
 const resize = () => { size(); if (side()) cam.setViewOffset(innerWidth, innerHeight, -Math.min(250, innerWidth * .2), 0, innerWidth, innerHeight); else cam.clearViewOffset(); cam.updateProjectionMatrix() }
 const $ = <E extends HTMLElement>(s: string) => document.querySelector(s) as E, ui = $('#ui'), dots = $('#dots'), tall = () => innerHeight > innerWidth
-const NAME = ['Red', 'Yellow'], PAINT = ['#d3121c', '#f2a900'], TYPES: [string, Spec][] = [['Car', { L: 4.5, W: 1.85, H: 1.42, m: 1500 }], ['SUV', { L: 4.75, W: 1.95, H: 1.75, m: 2150 }], ['Van', { L: 5.2, W: 2, H: 2.1, m: 2400 }]]
+const NAME = ['Red', 'Yellow'], PAINT = ['#d3121c', '#f2a900'], TYPES: [string, Spec][] = [['Car', { L: 4.5, W: 1.85, H: 1.42, m: 1500 }], ['SUV', { L: 4.75, W: 1.95, H: 1.75, m: 2150 }], ['Van', { L: 5.2, W: 2, H: 2.5, m: 2400 }]]
 const ROADS: [string, [number, number]][] = [['Dry road', [.6, .85]], ['Wet', [.35, .6]], ['Sandy', [.3, .5]]], LIES: [string, Lie][] = [['On its wheels', 'wheels'], ['On its side', 'side'], ['On its roof', 'roof']], DEPTH = [.1, .25, .48]
 const workers = [0, 1, 2].map(() => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })); let ticket = 0
 const ask = <R>(w: number, msg: object, live?: (l: Live) => void) => new Promise<R>(ok => { const id = ++ticket, f = (e: MessageEvent) => { if (e.data.id !== id) return; if (e.data.live) return live?.(e.data.live); workers[w].removeEventListener('message', f); ok(e.data.out) }; workers[w].addEventListener('message', f); workers[w].postMessage({ id, ...msg }) })
@@ -71,7 +71,7 @@ function addDent(e: PointerEvent) { cast(e); const c = cars[turn], h = ray.inter
 
 /* ---------- 3. where they stopped ---------- */
 async function ended() { clean(); const me = run; paint(`<h1>One second…</h1>`, 3); const P = await ask<Rest[][]>(0, { job: 'starts', e: E }); if (me !== run) return; if (!P.length) return place()
-  const shots = P.map(([a, b]) => { lay(0, a); lay(1, b); return photo(420, 320, (a.x + b.x) / 2, -(a.y + b.y) / 2, Math.max(8.2, Math.abs(a.y - b.y) + 6, (Math.abs(a.x - b.x) + 6) * .77)) }); cars.forEach(c => c.visible = false)
+  const shots = P.map(([a0, b0]) => { const mx = (a0.x + b0.x) / 2, my = (a0.y + b0.y) / 2, a = { ...a0, x: a0.x - mx, y: a0.y - my }, b = { ...b0, x: b0.x - mx, y: b0.y - my }; lay(0, a); lay(1, b); return photo(420, 320, 0, 0, Math.max(8.2, Math.abs(a.y - b.y) + 6, (Math.abs(a.x - b.x) + 6) * .77)) }); cars.forEach(c => c.visible = false)
   paint(`<h1>Roughly how did you end up?</h1><p class="big">Just a start. You can move everything next.</p><div class="shots">${P.map((_, i) => `<button aria-label="picture ${i + 1}"></button>`).join('')}</div>`, 3); ui.querySelectorAll('.shots button').forEach((b, i) => b.append(shots[i]))
   tap('.shots button', i => { const [a, b] = P[i], x = (a.x + b.x) / 2, y = (a.y + b.y) / 2; E.restA = { ...a, x: a.x - x, y: a.y - y }; E.restB = { ...b, x: b.x - x, y: b.y - y }; place() }) }
 const span = () => Math.max(9, Math.abs(E.restA.x - E.restB.x) + 6.5, (Math.abs(E.restA.y - E.restB.y) + 6) * (tall() ? .95 : 3.3)), over = () => shoot((E.restA.x + E.restB.x) / 2, -(E.restA.y + E.restB.y) / 2, span(), Math.PI / 2, 1.25, false, tall() ? .36 : .44)

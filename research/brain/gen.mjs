@@ -1,6 +1,6 @@
 // One synthetic case: simulate a crash, then blur it into what a person would report (same approach as research/trust.mjs).
 import { run, shell } from '../../src/crash3d.ts'; import { draw, setup, lieOf, profile } from '../../src/infer3d.ts'
-export const SPECS = [{ L: 4.5, W: 1.85, H: 1.42, m: 1500 }, { L: 4.75, W: 1.95, H: 1.75, m: 2150 }, { L: 5.2, W: 2, H: 2.1, m: 2400 }], ROADS = [[.6, .85], [.35, .6], [.3, .5]], STORIES = ['A', 'B', 'both']
+export const SPECS = [{ L: 4.5, W: 1.85, H: 1.42, m: 1500 }, { L: 4.75, W: 1.95, H: 1.75, m: 2150 }, { L: 5.2, W: 2, H: 2.5, m: 2400 }], ROADS = [[.6, .85], [.35, .6], [.3, .5]], STORIES = ['A', 'B', 'both']
 /** r: seeded uniform rng, si: story index (0 A stopped, 1 B stopped, 2 both moving). Returns { e, va, vb } or null when the crash is not usable. */
 export function makeCase(r, si) { const g = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.283 * r()), a = SPECS[r() * 3 | 0], b = SPECS[r() * 3 | 0], mu = ROADS[r() * 3 | 0], story = STORIES[si]
   const tap = (S, c) => { const P = shell(S).P, L = []; for (let j = 0; j < 4; j++) { const pr = profile(S, L); let m = -1, best = .07; for (let i = 0; i < c.length; i++) if (c[i] - pr[i] > best) { best = c[i] - pr[i]; m = i } if (m < 0) break
