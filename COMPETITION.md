@@ -34,23 +34,20 @@ Innovation and technical are the heaviest under both. Design is worth up to 20, 
 | All five credited | Partly | Named in README and LICENSE. Confirm on the Devpost entry. |
 | AI disclosed accurately | Open | README, Devpost text and video must match the code. The network is not in the app yet. |
 
-## Required items
+## Required items (status 25 Dec 01:30 GST)
 | Item | Owner | Status | Next action |
 |---|---|---|---|
-| Title and description | Tanvi | Draft in DEVPOST.md. Devpost entry still had the old name on 23 Dec. | Rename the entry to Dent, check every claim against the app. |
-| Problem statement | Tanvi | Drafted (DEVPOST.md, README) | Approve. |
-| AI implementation details | Claude, Evan | Search described. Network in progress. | Finish the network, add its results, or remove every mention of it. |
-| Verdict wording in DEVPOST.md | Tanvi | Out of date: app says "Too close to call" | Match the wording in the app. |
-| Working demo (live link) | Sumedh | Not confirmed | Approve design, deploy, test on phones, replace the URL in README. |
-| Phone testing | Evan | Not recorded | Test on real phones, time one check, list bugs. |
-| User testing, 10 people | Aaron | Not recorded | 10 filled rows on where people get stuck and whether the answer felt fair. |
-| Video | Sumedh | Script in VIDEO_SCRIPT.md | Record, upload, check logged out. Re-check its words and numbers against the app. |
-| Screenshots (5) and cover (3:2) | Sunaina | Not recorded | Take from the final build. |
-| Deck PDF | Claude, Sunaina | Not recorded | Claude drafts, Sunaina reviews. |
-| Source repo | Sumedh | Private and empty on 23 Dec | Push, make public, check logged out. |
-| README hero GIF | Claude | Placeholder line in README | Add docs/hero.gif before the repo goes public. |
-| Team info | Sumedh | All five on the Devpost entry on 23 Dec | Confirm after the rename. |
-| Final yes and submit | All five, Sumedh | Waiting | 5 yeses at 22:30, submit at 23:00, confirm it shows submitted. |
+| Title and description | Claude, Tanvi | Done: DEVPOST.md rewritten with Tanvi's 30-point review | Paste into the Devpost entry, rename it to Dent |
+| Problem, AI details, limits, AI-assistance disclosure | Claude | Done in DEVPOST.md and README | - |
+| Working demo | Claude | Live: https://dent-green.vercel.app (checked on phone size) | Push + redeploy the 5 local commits (needs Sumedh's yes) |
+| Screenshots (5) and cover (3:2) | Claude | Done: docs/shots/*, docs/cover.png | Upload the ex-verdict, dents, place, claim and intro shots |
+| Deck PDF | Claude | Done: docs/deck/deck.pdf (7 slides, QR checked) | Upload to Devpost |
+| Video, 2-4 min | Claude | Done: video/renders/dent-v3.mp4 (2:00) | Sumedh uploads to YouTube (unlisted is fine), checks it plays logged out, pastes the link |
+| Source repo | Sumedh | Private, up to date except 5 local commits | Make it public before submitting |
+| Team info | Sumedh | All five on the entry (23 Dec) | Confirm after the rename |
+| Phone testing | Evan | Not done | Real phone time on the live link |
+| App fixes from reviews | Tanvi's Claude | In progress on tanvi/app-logic | Claude reviews, Sumedh approves merge |
+| Final yes and submit | All five, Sumedh | Waiting | 5 yeses, submit before Sat 02:00 GST |
 
 ## TL;DR
 - Submit Thu 24 Dec 23:00. The hard close is Sat 26 Dec 02:00 GST.
