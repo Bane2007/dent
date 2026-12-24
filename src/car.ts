@@ -22,7 +22,7 @@ function refine(src: T.BufferGeometry, max: number) {
       if (n === 1) out.push(a, m[0], c, m[0], b, c); else out.push(m[0], b, m[1], a, m[0], m[1], a, m[1], c) }
     I = out; if (!mid.size) break }
   const r = new T.BufferGeometry(); r.setAttribute('position', new T.Float32BufferAttribute(P, 3)); r.setIndex(I)
-  return mergeVertices(toCreasedNormals(r, .85), 1e-5) }
+  return mergeVertices(toCreasedNormals(r, .55), 1e-5) }
 
 export async function loadCar() {
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/vehicles.glb')
@@ -36,17 +36,17 @@ export async function loadCar() {
     const hubs: T.Vector3[] = [], n: number[] = []   // wheel centres: mean of tyre points per corner
     for (const p of parts) if (p.kind === 'tyre') { const a = p.geo.attributes.position; for (let i = 0; i < a.count; i++) { const k = (a.getX(i) > 0 ? 0 : 2) + (a.getZ(i) > 0 ? 0 : 1); hubs[k] ??= new T.Vector3(); n[k] = (n[k] ?? 0) + 1; hubs[k].x += a.getX(i); hubs[k].y += a.getY(i); hubs[k].z += a.getZ(i) } }
     hubs.forEach((h, k) => h.divideScalar(n[k]))
-    models.push({ parts: parts.map(p => ({ kind: p.kind, geo: p.kind === 'paint' || p.kind === 'chrome' || p.kind === 'trim' || p.kind === 'glass' ? refine(p.geo, L / (p.kind === 'paint' ? 46 : 30)) : p.geo })), L, W, H, sill, hubs }) } }
+    models.push({ parts: parts.map(p => ({ kind: p.kind, geo: p.kind !== 'tyre' && p.kind !== 'rim' ? refine(p.geo, L / (p.kind === 'paint' ? 46 : 30)) : p.geo })), L, W, H, sill, hubs }) } }
 
 const shared: Record<string, T.Material> = {
   trim: new T.MeshStandardMaterial({ color: '#17191c', roughness: .55, metalness: .1 }),
   chrome: new T.MeshStandardMaterial({ color: '#aab0b7', roughness: .28, metalness: .9 }),
-  glass: new T.MeshPhysicalMaterial({ color: '#0b1116', roughness: .03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 1.8 }),
-  tyre: new T.MeshStandardMaterial({ color: '#1b1c1f', roughness: .92 }),
-  rim: new T.MeshStandardMaterial({ color: '#9aa1a9', roughness: .32, metalness: .9 }),
+  glass: new T.MeshPhysicalMaterial({ color: '#06090c', roughness: .02, metalness: .2, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.4 }),
+  tyre: new T.MeshStandardMaterial({ color: '#26272a', roughness: .86 }),
+  rim: new T.MeshPhysicalMaterial({ color: '#b8bdc2', roughness: .3, metalness: .85, clearcoat: .5, clearcoatRoughness: .15, envMapIntensity: .9 }),
   plate: new T.MeshStandardMaterial({ color: '#eceae2', roughness: .45 }),
-  head: new T.MeshStandardMaterial({ color: '#f4f1e8', emissive: '#fff4dc', emissiveIntensity: .7, roughness: .1, metalness: .2 }),
-  brake: new T.MeshStandardMaterial({ color: '#a3101a', emissive: '#ff1c22', emissiveIntensity: .45, roughness: .15 }) }
+  head: new T.MeshPhysicalMaterial({ color: '#d9dde0', emissive: '#fff6e6', emissiveIntensity: .3, roughness: .08, metalness: .85, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 1.6 }),
+  brake: new T.MeshPhysicalMaterial({ color: '#7a0710', emissive: '#ff1c22', emissiveIntensity: .25, roughness: .05, metalness: .3, clearcoat: 1, clearcoatRoughness: 0 }) }
 for (const m of Object.values(shared)) m.side = T.DoubleSide
 // Soft contact shadow under the car (the sun's shadow alone leaves the tyres floating).
 const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!, r = g.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.62)'); r.addColorStop(.55, 'rgba(0,0,0,.38)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128)
@@ -57,7 +57,7 @@ export class CarMesh extends T.Group {
   private skins: { m: T.Mesh; o: Float32Array; n: Float32Array }[] = []; lamp: T.SpotLight
   constructor(public L: number, public W: number, public H: number, color: string, style = 0) { super()
     const M = models[style] ?? models[0], sx = L / M.L, sy = H / M.H, sz = W / M.W, sw = (sx + sy) / 2
-    const paint = new T.MeshPhysicalMaterial({ color, roughness: .38, metalness: .05, clearcoat: .9, clearcoatRoughness: .06, side: T.DoubleSide, envMapIntensity: .85 })
+    const paint = new T.MeshPhysicalMaterial({ color, roughness: .34, metalness: .45, clearcoat: 1, clearcoatRoughness: .03, side: T.DoubleSide, envMapIntensity: 1.1 })
     for (const { kind, geo } of M.parts) { const g = geo.clone(), p = g.attributes.position, round = kind === 'tyre' || kind === 'rim'
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i)
         if (round) { const h = M.hubs[(x > 0 ? 0 : 2) + (z > 0 ? 0 : 1)], r = h.y * sw; p.setXYZ(i, h.x * sx + (x - h.x) * sw, r + (y - h.y) * sw, h.z * sz + (z - h.z) * Math.min(sw, sz)) } else p.setXYZ(i, x * sx, y * sy, z * sz) }

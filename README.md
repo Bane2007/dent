@@ -72,7 +72,7 @@ Sumedh (lead), Aaron, Evan, Sunaina, Tanvi.
 - Car: "Car" by Quaternius, CC0. https://poly.pizza/m/unqqkULtRU
 - SUV: "SUV" by Quaternius, CC0. https://poly.pizza/m/xsMtZhBkxL
 - Van: "Generic Van" by PuKkBuMXDD, CC BY (Creative Commons Attribution, via Poly Pizza). https://poly.pizza/m/BbRojf2v3H
-  All three changed: merged per part, re-materialed, subdivided so they dent (`research/pack-vehicles.mjs`, `src/car.ts`).
+  All three changed: merged per part, bodywork smoothed with crease-aware Loop subdivision (panels smooth, feature lines crisp), re-materialed, subdivided so they dent (`research/pack-vehicles.mjs`, `src/car.ts`).
 - Sky light: "Wide Street 02" HDRI by Sergej Majboroda, Poly Haven, CC0 (sun disc clipped in code). https://polyhaven.com/a/wide_street_02
 - Asphalt: Poly Haven, CC0 (lightened for daylight). Trees, kerbs, lines and bollards are made in code.
 - Older night assets still in `public/`, unused: "Car Concept" (Khronos glTF Sample Assets, CC BY 4.0, from a CC0 model by Unity Fan), Hansaplatz HDRI (Poly Haven, CC0).
