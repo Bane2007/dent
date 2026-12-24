@@ -1,57 +1,213 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Dent: pitch deck</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Dent: Which story fits the dents?</title>
 <style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-wdth-normal.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
 @page{size:1280px 720px;margin:0}
-:root{--ink:#0e1116;--mute:#5d6673;--line:#e3e6eb;--track:#eef0f3;--red:#e3241b;--amber:#f2a900;--green:#137a45}
-*{box-sizing:border-box;margin:0}body{font:500 20px/1.4 Archivo,system-ui,sans-serif;color:var(--ink);background:#888}
-section{width:1280px;height:720px;position:relative;overflow:hidden;background:#f4f5f7;page-break-after:always;padding:64px 72px}
-h1,h2{font-weight:850;font-stretch:118%;letter-spacing:-.02em;line-height:1}h2{font-size:54px;max-width:16ch}
-.k{font-weight:800;font-stretch:125%;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:18px}
-.p{color:var(--mute);font-size:22px;max-width:34ch;margin-top:20px}
-.logo{position:absolute;left:72px;bottom:44px;display:flex;align-items:center;gap:9px;font-weight:900;font-stretch:125%;font-size:18px;letter-spacing:.03em}
-.logo::before{content:'';width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--red) 50%,var(--amber) 50%);clip-path:polygon(0 0,100% 0,100% 62%,62% 100%,0 100%)}
-.n{position:absolute;right:72px;bottom:44px;font-weight:700;color:#9aa1ab;font-size:15px}
-.phone{width:250px;border-radius:30px;border:7px solid var(--ink);overflow:hidden;box-shadow:0 30px 60px #0b0e1333;background:#000;line-height:0}.phone img{width:100%}
-.say p{display:inline-block;padding:14px 22px;border-radius:24px 24px 24px 6px;font-weight:800;font-size:30px;color:#fff;background:var(--red)}.say p.b{border-radius:24px 24px 6px 24px;background:var(--amber);color:var(--ink)}
-.stamp{display:inline-block;padding:8px 18px 7px;border:4px solid currentColor;border-radius:12px;font-weight:900;font-stretch:125%;font-size:18px;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-3deg)}
-.big{font-weight:850;font-stretch:118%;font-size:96px;letter-spacing:-.03em;line-height:.9}
-/* 1 cover */
-.cover{padding:0;background:#0e1116;color:#fff}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.95}
-.cover .card{display:none;position:absolute;left:56px;top:50%;transform:translateY(-50%);width:520px;background:#ffffffee;color:var(--ink);border-radius:30px;padding:40px;box-shadow:0 30px 80px #0006}
-.cover h1{font-size:62px;margin:22px 0 14px}.cover .say p{font-size:22px;padding:10px 16px}.cover .say{display:grid;gap:8px}.cover .say .b{justify-self:end}
-/* grid helpers */
-.two{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center;height:100%}
-.three{display:flex;gap:34px;margin-top:30px;justify-content:center}.three figure{display:grid;gap:14px;justify-items:center}.three figcaption{font-weight:750;font-size:19px}.three figcaption span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;margin-right:8px}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}.flow div{background:#fff;border-radius:22px;padding:26px;border:2px solid var(--line);position:relative}.flow b{display:block;font-weight:850;font-stretch:115%;font-size:25px;margin:6px 0 10px}.flow i{font-style:normal;font-weight:800;color:var(--mute);font-size:15px}.flow p{color:var(--mute);font-size:18px}
-.flow .ai{border-color:var(--amber)}.flow .ph{border-color:var(--red)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}.stats div{background:#fff;border-radius:22px;padding:28px;border:2px solid var(--line)}.stats b{display:block;white-space:nowrap;font-weight:850;font-stretch:112%;font-size:44px;letter-spacing:-.02em;line-height:1}.stats p{color:var(--mute);font-size:18px;margin-top:12px}
-.fine{position:absolute;left:72px;right:72px;bottom:84px;color:#8a929e;font-size:14px}
-ul.rules{list-style:none;padding:0;display:grid;gap:18px;margin-top:34px;max-width:700px}ul.rules li{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start;font-size:22px}ul.rules li::before{content:'';width:30px;height:30px;border-radius:9px;background:var(--ink);margin-top:2px}ul.rules b{font-weight:800}
-.team{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}.team span{padding:12px 20px;border-radius:99px;background:#fff;border:2px solid var(--line);font-weight:750}
+:root{--ink:#0e1116;--mute:#59616d;--soft:#5d6673;--line:#dfe2e7;--paper:#f3f2ef;--red:#e3241b;--amber:#f2a900;--green:#137a45;--slate:#3d5a80}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#777}
+body{font:500 22px/1.38 Archivo,system-ui,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section{width:1280px;height:720px;position:relative;overflow:hidden;background:var(--paper);page-break-after:always;break-after:page}
+.wide{font-stretch:125%;font-weight:880;letter-spacing:-.025em;line-height:.95}
+.cond{font-stretch:70%;font-weight:700;letter-spacing:.01em}
+b.r{color:var(--red)}b.y{color:#c98a00}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-stretch:125%;font-size:22px;letter-spacing:.02em}
+.logo i{width:20px;height:20px;border-radius:4px;background:linear-gradient(135deg,var(--red) 50%,var(--amber) 50%)}
+.foot{position:absolute;left:64px;right:64px;bottom:34px;display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--soft);font-weight:600}
+.foot .logo{font-size:15px;gap:7px;color:var(--ink)}.foot .logo i{width:13px;height:13px;border-radius:3px}
+.dark .foot{color:#7d848e}.dark .foot .logo{color:#fff}
+.stamp{display:inline-block;padding:.32em .7em .26em;border:.17em solid currentColor;border-radius:.4em;font-weight:900;font-stretch:125%;letter-spacing:.07em;text-transform:uppercase;transform:rotate(-3deg);line-height:1;white-space:nowrap}
+.stamp.yes{color:var(--green)}.stamp.tie{color:var(--slate)}.stamp.no{color:var(--ink)}
+.dark{background:var(--ink);color:#fff}
+
+/* 1 title */
+.s1 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.s1::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0e1116 0%,#0e1116f0 30%,#0e111600 62%)}
+.s1 .in{position:absolute;z-index:1;inset:52px 64px 40px;display:grid;grid-template-columns:1fr 390px;grid-template-rows:auto 1fr auto auto;column-gap:56px;color:#fff}
+.s1 .logo{grid-column:1/3}
+.s1 h1{font-size:80px;grid-row:3;align-self:end}
+.s1 .what{font-size:24px;line-height:1.4;color:#e7e9ec;grid-row:3;grid-column:2;align-self:end;padding-bottom:6px}
+.s1 .team{grid-row:4;grid-column:1/3;margin-top:30px;display:flex;gap:22px;align-items:baseline;font-size:17px;color:#aeb4bc;font-weight:600;border-top:1px solid #ffffff2e;padding-top:16px}
+.s1 .team strong{color:#fff;font-weight:800;font-stretch:115%;letter-spacing:.02em}
+
+/* 2 problem */
+.s2{display:grid;grid-template-columns:640px 640px}
+.s2 .l{padding:0 0 0 64px;display:flex;flex-direction:column;justify-content:center}
+.s2 .say{display:grid;gap:18px;margin-top:6px}
+.s2 .say p{font-weight:850;font-stretch:100%;font-size:50px;white-space:nowrap;line-height:1.05;letter-spacing:-.02em;padding:22px 30px 24px;border-radius:30px 30px 30px 8px;color:#fff;background:var(--red);justify-self:start}
+.s2 .say p.b{background:var(--amber);color:var(--ink);border-radius:30px 30px 8px 30px;justify-self:end;margin-right:28px}
+.s2 .say p em{font-style:normal;text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:6px}
+.s2 .txt{font-size:28px;line-height:1.4;color:var(--mute);margin-top:56px;max-width:24ch}
+.s2 .txt strong{color:var(--ink)}
+.s2 .r{position:relative}
+.s2 .r img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.s2 .r figcaption{position:absolute;left:24px;bottom:24px;background:#0e1116d0;color:#fff;font-size:16px;font-weight:600;padding:9px 14px;border-radius:8px}
+
+/* 3 steps */
+.s3{padding:56px 64px 0}
+.s3 h2{font-size:58px}
+.s3 .row{position:absolute;left:64px;right:64px;top:146px;display:flex;align-items:flex-start;justify-content:space-between}
+.s3 figure{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.ph{border-radius:30px;padding:7px;background:#2a2f37;box-shadow:0 0 0 1px #ffffff22,0 24px 50px #0008;line-height:0}
+.ph img{display:block;border-radius:24px;width:204px;height:441px;object-fit:cover;object-position:top}
+
+.s3 figcaption{display:flex;gap:12px;align-items:baseline;font-size:21px;font-weight:650;color:#d5d9de;line-height:1.2;max-width:250px}
+.s3 figcaption span{font-weight:900;font-stretch:125%;font-size:30px;color:#fff;line-height:1}
+.s3 .lead{position:absolute;left:64px;top:132px;font-size:22px;color:#9aa1aa;max-width:46ch}
+
+/* 4 one crash */
+.s4{padding:54px 64px 0}
+.s4 h2{font-size:52px}
+.s4 .sub{font-size:22px;color:var(--mute);margin-top:12px}
+.s4 .flow{position:absolute;left:64px;right:64px;top:196px;bottom:86px;display:grid;grid-template-columns:1.15fr 1fr 1fr 1.12fr;gap:16px}
+.s4 .st{background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 #0000000d,0 10px 30px #0e111612;position:relative}
+.s4 .st .pic{height:232px;position:relative;overflow:hidden;background:#d9dde2}
+.s4 .st .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.s4 .st .t{padding:18px 20px 0;flex:1;display:flex;flex-direction:column}
+.s4 .n{font-weight:900;font-stretch:125%;font-size:15px;letter-spacing:.06em;color:var(--soft)}
+.s4 h3{font-weight:850;font-stretch:115%;font-size:25px;line-height:1.08;margin:5px 0 8px;letter-spacing:-.01em}
+.s4 p{font-size:17px;line-height:1.36;color:var(--mute)}
+.s4 .st:not(:last-child)::after{content:'';position:absolute;right:-13px;top:104px;width:10px;height:24px;background:var(--ink);clip-path:polygon(0 0,100% 50%,0 100%);z-index:2}
+.bars{list-style:none;display:grid;gap:12px;padding:26px 20px;background:#fff;height:100%}
+.bars li{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:16px;font-weight:650;align-items:baseline}
+.bars li i{grid-column:1/3;height:12px;border-radius:6px;background:#eceef1;overflow:hidden}
+.bars li i b{display:block;height:100%;border-radius:6px;background:var(--ink)}
+.bars li.top{font-weight:800}.bars li.top i b{background:var(--amber)}
+.bars li em{font-style:normal;font-weight:800;font-stretch:110%}
+.count{position:absolute;left:16px;bottom:14px;background:#0e1116e0;color:#fff;border-radius:10px;padding:8px 12px 7px;font-weight:850;font-stretch:115%;font-size:22px;line-height:1}
+.count small{display:block;font-size:12px;font-weight:600;color:#b9bec5;margin-top:4px;font-stretch:100%}
+.s4 .v .pic{display:grid;place-items:center;background:#fff}
+.s4 .v .stamp{font-size:16px}
+
+/* 5 numbers */
+.s5{padding:52px 64px 0}
+.s5 .kick{font-size:22px;font-weight:700;color:var(--mute)}
+.s5 .hero{display:flex;align-items:flex-end;gap:34px;margin-top:34px}
+.s5 .hero .big{font-size:188px;line-height:.8;font-stretch:125%;font-weight:900;letter-spacing:-.04em;white-space:nowrap}
+.s5 .hero p{font-size:30px;line-height:1.18;font-weight:750;max-width:15ch;padding-bottom:4px}
+.s5 .grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:0;margin-top:44px;border-top:2px solid var(--ink)}
+.s5 .grid div{padding:18px 26px 0 0}
+.s5 .grid div+div{padding-left:26px;border-left:1px solid var(--line)}
+.s5 .grid strong{display:block;font-weight:880;font-stretch:118%;font-size:44px;line-height:1;letter-spacing:-.02em}
+.s5 .grid span{display:block;font-size:18px;line-height:1.36;color:var(--mute);margin-top:9px}
+.s5 .cav{position:absolute;left:64px;right:64px;bottom:76px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:#fff;border-left:8px solid var(--amber);padding:18px 26px;border-radius:4px 14px 14px 4px}
+.s5 .cav b{font-weight:900;font-stretch:125%;font-size:20px;letter-spacing:.02em;white-space:nowrap}
+.s5 .cav p{font-size:20px;line-height:1.4;color:var(--ink)}
+
+/* 6 answers */
+.s6{padding:54px 64px 0}
+.s6 h2{font-size:52px;max-width:19ch}
+.s6 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:62px}
+.s6 .three div{padding:0 30px;border-left:1px solid var(--line)}
+.s6 .three div:first-child{padding-left:0;border:0}
+.s6 .three .stamp{font-size:22px;margin-bottom:30px}
+.s6 .three p{font-size:23px;line-height:1.4;color:var(--mute)}
+.s6 .three p strong{color:var(--ink)}
+.s6 .not{position:absolute;left:0;right:0;bottom:0;height:220px;background:var(--ink);color:#fff;padding:36px 64px 0;display:grid;grid-template-columns:330px 1fr 1fr 1fr;gap:30px}
+.s6 .not h3{font-weight:880;font-stretch:120%;font-size:34px;line-height:1.05}
+.s6 .not p{font-size:20px;line-height:1.4;color:#c4c9cf;border-top:2px solid var(--red);padding-top:12px}
+.s6 .not p strong{color:#fff;display:block;font-size:21px;margin-bottom:2px}
+
+/* 7 close */
+.s7{display:grid;grid-template-columns:1fr 470px}
+.s7 .l{padding:60px 0 0 64px;display:flex;flex-direction:column}
+.s7 h2{font-size:78px;margin-top:6px}
+.s7 .url{margin-top:38px;font-weight:880;font-stretch:118%;font-size:44px;letter-spacing:-.015em;color:#fff}
+.s7 .url::after{content:'';display:block;width:100%;max-width:640px;height:6px;margin-top:10px;background:linear-gradient(90deg,var(--red) 50%,var(--amber) 50%)}
+.s7 .how{font-size:22px;color:#b8bdc4;margin-top:22px;max-width:36ch}
+.s7 .meta{margin-top:auto;margin-bottom:74px;display:grid;grid-template-columns:auto 1fr;gap:8px 26px;font-size:18px;color:#9aa1aa}
+.s7 .meta strong{color:#fff;font-weight:700}
+.s7 .r{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:var(--ink)}
+.s7 .r img{width:330px;height:330px;display:block}
+.s7 .r p{font-weight:850;font-stretch:118%;font-size:24px}
+.s7 .r small{font-size:16px;color:var(--mute);margin-top:-14px}
 </style></head><body>
 
-<section class="cover"><img src="../shots/cover-verdict.png" alt="" style="display:none"><img src="../cover.png" alt="">
-<div class="card"><div class="say"><p>I was stopped.</p><p class="b">No, I was stopped.</p></div><h1>The dents know who’s right.</h1><p style="color:var(--mute);font-size:20px">Tap the damage. Put the cars where they stopped. Dent replays thousands of 3D crashes to see which story the metal backs.</p></div></section>
+<!-- 1 -->
+<section class="s1 dark">
+  <img class="bg" src="img/cover-raw.jpg" alt="">
+  <div class="in">
+    <div class="logo"><i></i>DENT</div>
+    <h1 class="wide">Which story<br>fits the dents?</h1>
+    <p class="what">Dent is a phone app that checks a driver’s claim “I was stopped” against the damage on both cars.</p>
+    <div class="team"><strong>SLAY HACKS 2026</strong><span>Sumedh, Aaron, Evan, Sunaina, Tanvi</span></div>
+  </div>
+</section>
 
-<section><div class="two"><div><div class="k">The problem</div><h2>Every small crash ends in the same argument.</h2><p class="p">No camera, no witness. Both drivers say they were stopped. What is left is bent metal and where the cars ended up, and today people read that by eye.</p></div>
-<div class="say" style="display:grid;gap:14px;width:420px"><p>I was stopped.</p><p class="b" style="justify-self:end">No, I was stopped.</p><p style="background:var(--ink)">So who pays?</p></div></div><div class="logo">DENT</div><div class="n">2</div></section>
+<!-- 2 -->
+<section class="s2">
+  <div class="l">
+    <div class="say"><p>I was stopped.</p><p class="b">No, <em>I</em> was stopped.</p></div>
+    <p class="txt">Sometimes there is no camera and no witness. <strong>What is left is the damage, and where the cars stopped.</strong></p>
+  </div>
+  <figure class="r"><img src="img/rest.jpg" alt=""><figcaption>Where the two cars ended up, in Dent’s example crash</figcaption></figure>
+</section>
 
-<section><div class="k">What it does</div><h2 style="max-width:none">Three steps on a phone at the roadside.</h2>
-<div class="three"><figure><div class="phone"><img src="../shots/m-1dent.png" alt=""></div><figcaption><span>1</span>Tap the dents</figcaption></figure><figure><div class="phone"><img src="../shots/m-3place.png" alt=""></div><figcaption><span>2</span>Put the cars where they stopped</figcaption></figure><figure><div class="phone"><img src="../shots/m-5verdict.png" alt=""></div><figcaption><span>3</span>See which story fits</figcaption></figure></div><div class="n">3</div></section>
+<!-- 3 -->
+<section class="s3 dark">
+  <h2 class="wide">Four steps on a phone.</h2>
+  <div class="row">
+    <figure><div class="ph"><img src="img/m-1dent.jpg" alt=""></div><figcaption><span>1</span>Tap where each car is dented.</figcaption></figure>
+    <figure><div class="ph"><img src="img/m-3place.jpg" alt=""></div><figcaption><span>2</span>Drag both cars to where they stopped.</figcaption></figure>
+    <figure><div class="ph"><img src="img/m-4claim.jpg" alt=""></div><figcaption><span>3</span>Pick the driver who says “I&nbsp;was&nbsp;stopped”.</figcaption></figure>
+    <figure class="big"><div class="ph"><img src="img/m-ex-verdict.jpg" alt=""></div><figcaption><span>4</span>Read the answer, and watch the replay.</figcaption></figure>
+  </div>
+</section>
 
-<section><div class="k">How it works</div><h2 style="max-width:none">A neural network reads it. Physics checks it.</h2>
-<div class="flow"><div><i>1</i><b>Evidence</b><p>Dents on both cars, where each stopped, on its wheels, side or roof, and the road.</p></div><div class="ai"><i>2</i><b>Neural network</b><p>Trained on simulated crashes. Gives an instant first read of each story.</p></div><div class="ph"><i>3</i><b>Physics search</b><p>Thousands of 3D crashes per story, searched over 21 unknowns, in Web Workers.</p></div><div><i>4</i><b>Verdict</b><p>Fits, too close to call, or doesn’t fit, with how well each story fits.</p></div></div>
-<p class="p" style="max-width:none;margin-top:34px">Runs in the browser. No server, no key, nothing uploaded.</p><div class="logo">DENT</div><div class="n">4</div></section>
+<!-- 4 -->
+<section class="s4">
+  <h2 class="wide">One crash, from dents to answer.</h2>
+  <p class="sub">Dent’s built-in example: a red SUV and a yellow car. The red driver says “I was stopped”.</p>
+  <div class="flow">
+    <div class="st"><div class="pic"><img src="img/ex-evidence.jpg" alt=""></div><div class="t"><span class="n">1 EVIDENCE</span><h3>Dents and stopping places</h3><p>Where each car is damaged, how deep, and where both cars ended up.</p></div></div>
+    <div class="st"><div class="pic"><ul class="bars">
+      <li><span>Red stopped</span><em>0%</em><i><b style="width:2%"></b></i></li>
+      <li class="top"><span>Yellow stopped</span><em>93%</em><i><b style="width:93%"></b></i></li>
+      <li><span>Both moving</span><em>7%</em><i><b style="width:7%"></b></i></li></ul></div>
+      <div class="t"><span class="n">2 FIRST READ</span><h3>Neural network</h3><p>Trained on 200,000 simulated crashes. Its quick guess: yellow was the one stopped.</p></div></div>
+    <div class="st"><div class="pic"><img src="img/ex-search.jpg" alt=""><div class="count">2,906<small>3D crashes tried</small></div></div><div class="t"><span class="n">3 CHECK</span><h3>Physics search</h3><p>Replays crashes for all three stories in the browser. Closest match: red moving slowly, yellow stopped.</p></div></div>
+    <div class="st v"><div class="pic"><span class="stamp no">Story doesn’t fit</span></div><div class="t"><span class="n">4 ANSWER</span><h3>The dents don’t back red up</h3><p>No crash with red stopped makes these dents. Network and physics agree.</p></div></div>
+  </div>
+  <div class="foot"><span class="logo"><i></i>DENT</span><span>4</span></div>
+</section>
 
-<section><div class="k">How we tested it</div><h2 style="max-width:none">Built to not blame honest drivers.</h2>
-<div class="stats" style="grid-template-columns:repeat(4,1fr)"><div><b>76%</b><p>of held-out simulated crashes where the neural network names who was stopped (chance is 33%). 89% when it is confident.</p></div><div><b>1 of 63</b><p>honest “I was stopped” claims wrongly rejected, on 108 new simulated crashes never used for tuning</p></div><div><b>54 of 153</b><p>false claims caught on the same set. Close calls are reported as too close to call.</p></div><div><b>2 of 3</b><p>real staged crashes (RICSAC, US DOT, 1978) where the true story fit best. The third came a close second.</p></div></div>
-<p class="fine">The simulated crashes were made and judged by the same physics, so real crashes will be harder. RICSAC positions were read by eye from published figures. Full method in the repo.</p><div class="logo">DENT</div><div class="n">5</div></section>
+<!-- 5 -->
+<section class="s5">
+  <p class="kick">Fairness test on 200 fresh simulated crashes</p>
+  <div class="hero"><span class="big">1 of 116</span><p>honest “I was stopped” claims was wrongly rejected.</p></div>
+  <div class="grid">
+    <div><strong>91 of 284</strong><span>false claims were caught. The other 193 were not, by design: when unsure, Dent lets a claim stand rather than reject an honest driver.</span></div>
+    <div><strong>75.8%</strong><span>Network picks the right story out of three on 40,000 held-out simulated crashes. Chance is 33%.</span></div>
+    <div><strong>89.1%</strong><span>when the network is above 80% sure, which happens in 44% of crashes.</span></div>
+  </div>
+  <div class="cav"><b>Read this first</b><p>The same physics made these test crashes and then judged them, so real crashes will be harder. The test covered cars and SUVs on one road type.</p></div>
+  <div class="foot"><span class="logo"><i></i>DENT</span><span>5</span></div>
+</section>
 
-<section><div class="k">Responsible by design</div><h2 style="max-width:none">Honest about what it knows.</h2>
-<ul class="rules"><li><span><b>It only says a story doesn’t fit when the gap is large.</b> Anything closer is “too close to call”.</span></li><li><span><b>Speeds are shown as words, not numbers,</b> because they are rough.</span></li><li><span><b>Everything runs on the phone.</b> No crash data leaves the device.</span></li><li><span><b>It does not decide fault</b> and is not evidence for a court.</span></li></ul>
-<div style="position:absolute;right:80px;top:250px;display:grid;gap:26px;justify-items:end"><span class="stamp" style="color:var(--green)">Story fits</span><span class="stamp" style="color:#3d5a80">Too close to call</span><span class="stamp">Story doesn’t fit</span></div><div class="logo">DENT</div><div class="n">6</div></section>
+<!-- 6 -->
+<section class="s6">
+  <h2 class="wide">Three possible answers. None of them is fault.</h2>
+  <div class="three">
+    <div><span class="stamp yes">Story fits</span><p><strong>The claim fits the dents,</strong> and no other story comes close.</p></div>
+    <div><span class="stamp tie">Too close to call</span><p><strong>Another story fits about as well.</strong> Dent says so and shows how well each of the three fits.</p></div>
+    <div><span class="stamp no">Story doesn’t fit</span><p><strong>Another story fits clearly better.</strong> Dent only rejects a claim when the gap is large.</p></div>
+  </div>
+  <div class="not">
+    <h3>What Dent will not do</h3>
+    <p><strong>Decide fault.</strong>It tests one claim against the damage. Who pays is not its call.</p>
+    <p><strong>Stand as proof.</strong>The result is an estimate from simulated crashes, not evidence for court.</p>
+    <p><strong>Upload anything.</strong>The network and the physics search both run in the browser.</p>
+  </div>
+</section>
 
-<section><div class="k">Next</div><h2 style="max-width:none">From a parking lot to an insurer’s desk.</h2>
-<p class="p" style="max-width:52ch">Walls, poles and slopes. Dents from a photo. Testing on real crash data with people who reconstruct crashes for a living.</p>
-<div class="k" style="margin-top:46px">Team</div><div class="team"><span>Sumedh</span><span>Aaron</span><span>Evan</span><span>Sunaina</span><span>Tanvi</span></div><div class="logo">DENT</div><div class="n">7</div></section>
+<!-- 7 -->
+<section class="s7 dark">
+  <div class="l">
+    <div class="logo"><i></i>DENT</div>
+    <h2 class="wide" style="margin-top:56px">Check a crash yourself.</h2>
+    <p class="url">dent-green.vercel.app</p>
+    <p class="how">Opens in any phone or laptop browser. No sign-up. Tap “Try an example” to see a full answer in two taps.</p>
+    <div class="meta"><span>Code</span><strong>github.com/Bane2007/dent</strong><span>Team</span><strong>Sumedh, Aaron, Evan, Sunaina, Tanvi</strong><span>Next</span><strong>Test on more real crashes.</strong></div>
+  </div>
+  <div class="r"><img src="img/qr.svg" alt="QR code for dent-green.vercel.app"><p>Scan to open Dent</p><small>dent-green.vercel.app</small></div>
+</section>
 </body></html>
