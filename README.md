@@ -4,8 +4,8 @@ Two cars, two stories, one set of dents. Dent checks which story the metal suppo
 
 ![Dent](docs/hero.gif)
 
-<!-- TODO: replace the Live demo URL once the site is deployed, and add the video link. -->
-[**Live demo**](https://dent.vercel.app) | **Video** (coming) | [MIT licence](LICENSE)
+<!-- TODO: add the video link. -->
+[**Live demo**](https://dent-green.vercel.app) | **Video** (coming) | [MIT licence](LICENSE)
 
 ## The problem
 Many minor collisions have no witness and no camera. Both drivers can say "I was stopped". What is left is bent metal and the places where the cars came to rest.
@@ -19,7 +19,7 @@ Many minor collisions have no witness and no camera. Both drivers can say "I was
 4. The app says whether the dents back the driver up, do not back them up, or are too close to call. A story is rejected only if it fits clearly worse than the best one (gap over 0.75). If no crash it tries ends like the evidence, it asks you to check the dents and stopping places.
 
 ## Try it
-Live demo: https://dent.vercel.app <!-- TODO: confirm URL -->
+Live demo: https://dent-green.vercel.app
 
 Run it yourself:
 
