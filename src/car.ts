@@ -1,36 +1,72 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
+// Three real vehicles (research/pack-vehicles.mjs): metres, x forward, y up, z right, centred, wheels on y=0.
 type Part = { kind: string; geo: T.BufferGeometry }
-let parts: Part[] = [], top: number[] = []   // top: highest paint point in 20 slices nose to tail, model metres
+type Model = { parts: Part[]; L: number; W: number; H: number; sill: number; hubs: T.Vector3[] }
+const models: Model[] = []
+
+/** Split every edge longer than max, shared edges once, so nothing cracks when the metal bends. */
+function refine(src: T.BufferGeometry, max: number) {
+  const g = mergeVertices(new T.BufferGeometry().setAttribute('position', src.attributes.position.clone()).setIndex(src.index ? src.index.clone() : null), 1e-5)
+  const P = Array.from(g.attributes.position.array as Float32Array); let I = Array.from(g.index!.array)
+  const len = (a: number, b: number) => Math.hypot(P[3 * a] - P[3 * b], P[3 * a + 1] - P[3 * b + 1], P[3 * a + 2] - P[3 * b + 2])
+  for (let it = 0; it < 8; it++) { const mid = new Map<number, number>(), key = (a: number, b: number) => a < b ? a * 1e6 + b : b * 1e6 + a
+    const cut = (a: number, b: number) => { if (len(a, b) <= max) return -1; const k = key(a, b); let m = mid.get(k); if (m === undefined) { m = P.length / 3; P.push((P[3 * a] + P[3 * b]) / 2, (P[3 * a + 1] + P[3 * b + 1]) / 2, (P[3 * a + 2] + P[3 * b + 2]) / 2); mid.set(k, m) } return m }
+    const out: number[] = []
+    for (let t = 0; t < I.length; t += 3) { let [a, b, c] = [I[t], I[t + 1], I[t + 2]], m = [cut(a, b), cut(b, c), cut(c, a)], n = m.filter(x => x >= 0).length
+      if (!n) { out.push(a, b, c); continue }
+      if (n === 3) { out.push(a, m[0], m[2], m[0], b, m[1], m[2], m[1], c, m[0], m[1], m[2]); continue }
+      while (n === 1 ? m[0] < 0 : !(m[0] >= 0 && m[1] >= 0)) { [a, b, c] = [b, c, a]; m = [m[1], m[2], m[0]] }   // rotate: split edges first
+      if (n === 1) out.push(a, m[0], c, m[0], b, c); else out.push(m[0], b, m[1], a, m[0], m[1], a, m[1], c) }
+    I = out; if (!mid.size) break }
+  const r = new T.BufferGeometry(); r.setAttribute('position', new T.Float32BufferAttribute(P, 3)); r.setIndex(I)
+  return mergeVertices(toCreasedNormals(r, .85), 1e-5) }
+
 export async function loadCar() {
-  const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/car.glb'); g.scene.updateMatrixWorld(true)
-  g.scene.traverse(o => { const m = o as T.Mesh; if (!m.isMesh) return   // unpack to metres: x forward, y up, centred, 1 long, 1 wide
-    const s = m.geometry, n = s.attributes.position.count, P = new Float32Array(3 * n), N = new Float32Array(3 * n), v = new T.Vector3(), nm = new T.Matrix3().getNormalMatrix(m.matrixWorld)
-    for (let i = 0; i < n; i++) { v.fromBufferAttribute(s.attributes.position, i).applyMatrix4(m.matrixWorld); P.set([(v.z - .238) / 4.357, v.y, -v.x / 2.34], 3 * i); v.fromBufferAttribute(s.attributes.normal, i).applyMatrix3(nm).normalize(); N.set([v.z, v.y, -v.x], 3 * i) }
-    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(P, 3)); geo.setAttribute('normal', new T.BufferAttribute(N, 3)); geo.setIndex(s.index); parts.push({ kind: (m.material as T.Material).name, geo }) })
-  top = Array(21).fill(.8); for (const { kind, geo } of parts) if (kind === 'paint') { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const k = Math.round((p.getX(i) + .5) * 20); top[k] = Math.max(top[k], p.getY(i)) } } }
-const lerp = (K: number[][], x: number) => { for (let i = 1; i < K.length; i++) if (x <= K[i][0]) { const [a, p] = K[i - 1], [b, q] = K[i]; return p + (q - p) * (x - a) / (b - a) } return K[K.length - 1][1] }
-const topAt = (x: number) => lerp(top.map((t, k) => [k / 20 - .5, t]), x)
-/** Body styles. lift: ride height. ka: arch zone scale. wf: wheel size. belt: window line (m). roof: [x, share of the extra height] keys tail to nose; the hood (x > .27) keeps the car's own line. */
-const STYLE = [{ lift: 0, ka: 1.08, wf: 1.08, belt: .9, roof: null }, { lift: .1, ka: 1.18, wf: 1.16, belt: 1.07, roof: [[-.5, .7], [-.42, 1], [.05, 1], [.2, .3], [.27, 0]] }, { lift: .1, ka: 1.12, wf: 1.1, belt: 1.25, roof: [[-.5, .95], [-.45, 1], [.12, 1], [.24, .35], [.31, 0]] }]
-const WHEEL = [[.286, .417], [.286, -.417], [-.356, .42], [-.356, -.42]], R0 = .384, A = .78, B = .82
+  const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/vehicles.glb')
+  for (const name of ['car', 'suv', 'van']) { const node = g.scene.getObjectByName(name)!, parts: Part[] = []
+    node.updateMatrixWorld(true)
+    node.traverse(o => { const m = o as T.Mesh; if (!m.isMesh) return; const s = m.geometry, geo = new T.BufferGeometry(), f = (a: T.BufferAttribute | T.InterleavedBufferAttribute) => { const r = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) r.set([a.getX(i), a.getY(i), a.getZ(i)], 3 * i); return new T.BufferAttribute(r, 3) }
+      geo.setAttribute('position', f(s.attributes.position)); geo.setAttribute('normal', f(s.attributes.normal)); geo.setIndex(s.index); geo.applyMatrix4(m.matrixWorld); parts.push({ kind: (m.material as T.Material).name, geo }) })
+    const box = new T.Box3(); for (const p of parts) if (p.kind !== 'tyre' && p.kind !== 'rim') { p.geo.computeBoundingBox(); box.union(p.geo.boundingBox!) }
+    const L = box.max.x - box.min.x, H = box.max.y
+    let W = 0, sill = H; for (const p of parts) if (p.kind === 'paint') { const a = p.geo.attributes.position; for (let i = 0; i < a.count; i++) { if (a.getY(i) < H * .55) W = Math.max(W, Math.abs(a.getZ(i)) * 2); sill = Math.min(sill, a.getY(i)) } }
+    const hubs: T.Vector3[] = [], n: number[] = []   // wheel centres: mean of tyre points per corner
+    for (const p of parts) if (p.kind === 'tyre') { const a = p.geo.attributes.position; for (let i = 0; i < a.count; i++) { const k = (a.getX(i) > 0 ? 0 : 2) + (a.getZ(i) > 0 ? 0 : 1); hubs[k] ??= new T.Vector3(); n[k] = (n[k] ?? 0) + 1; hubs[k].x += a.getX(i); hubs[k].y += a.getY(i); hubs[k].z += a.getZ(i) } }
+    hubs.forEach((h, k) => h.divideScalar(n[k]))
+    models.push({ parts: parts.map(p => ({ kind: p.kind, geo: p.kind === 'paint' || p.kind === 'chrome' || p.kind === 'trim' || p.kind === 'glass' ? refine(p.geo, L / (p.kind === 'paint' ? 46 : 30)) : p.geo })), L, W, H, sill, hubs }) } }
+
 const shared: Record<string, T.Material> = {
-  trim: new T.MeshStandardMaterial({ color: '#0a0b0d', roughness: .5, metalness: .4 }), glass: new T.MeshPhysicalMaterial({ color: '#020304', roughness: .04, metalness: .2, clearcoat: 1, envMapIntensity: 1.6 }),
-  tyre: new T.MeshStandardMaterial({ color: '#08090a', roughness: .85 }), rim: new T.MeshStandardMaterial({ color: '#8d949c', roughness: .28, metalness: 1 }),
-  head: new T.MeshBasicMaterial({ color: new T.Color(5, 4.6, 3.9) }), brake: new T.MeshBasicMaterial({ color: new T.Color(5, .12, .08) }) }
+  trim: new T.MeshStandardMaterial({ color: '#17191c', roughness: .55, metalness: .1 }),
+  chrome: new T.MeshStandardMaterial({ color: '#aab0b7', roughness: .28, metalness: .9 }),
+  glass: new T.MeshPhysicalMaterial({ color: '#0b1116', roughness: .03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 1.8 }),
+  tyre: new T.MeshStandardMaterial({ color: '#1b1c1f', roughness: .92 }),
+  rim: new T.MeshStandardMaterial({ color: '#9aa1a9', roughness: .32, metalness: .9 }),
+  plate: new T.MeshStandardMaterial({ color: '#eceae2', roughness: .45 }),
+  head: new T.MeshStandardMaterial({ color: '#f4f1e8', emissive: '#fff4dc', emissiveIntensity: .7, roughness: .1, metalness: .2 }),
+  brake: new T.MeshStandardMaterial({ color: '#a3101a', emissive: '#ff1c22', emissiveIntensity: .45, roughness: .15 }) }
 for (const m of Object.values(shared)) m.side = T.DoubleSide
+// Soft contact shadow under the car (the sun's shadow alone leaves the tyres floating).
+const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!, r = g.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.62)'); r.addColorStop(.55, 'rgba(0,0,0,.38)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128)
+  return new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }) })()
+const up = new T.Vector3()
+
 export class CarMesh extends T.Group {
   private skins: { m: T.Mesh; o: Float32Array; n: Float32Array }[] = []; lamp: T.SpotLight
   constructor(public L: number, public W: number, public H: number, color: string, style = 0) { super()
-    const paint = new T.MeshPhysicalMaterial({ color, roughness: .34, metalness: .35, clearcoat: 1, clearcoatRoughness: .04, side: T.DoubleSide, envMapIntensity: 1.25 })
-    const S = STYLE[style], tmax = Math.max(...top), ku = S.roof ? 1.3 : (H - S.belt) / (tmax - B), extra = H - S.belt - (tmax - B) * ku, roof = (x: number) => S.belt + (topAt(x) - B) * ku + (S.roof ? extra * lerp(S.roof, x) : 0)
-    const body = (x: number, y: number) => y <= A ? S.lift + y * S.ka : y <= B ? S.lift + A * S.ka + (y - A) / (B - A) * (S.belt - S.lift - A * S.ka) : S.belt + Math.min(1, (y - B) / Math.max(topAt(x) - B, .04)) * (roof(x) - S.belt)
-    for (const { kind, geo } of parts) { const g = geo.clone(), p = g.attributes.position, round = kind === 'tyre' || kind === 'rim'
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (round) { const [cx] = WHEEL.find(w => Math.sign(w[0]) === Math.sign(x))!; p.setXYZ(i, cx * L + (x - cx) * 4.357 * S.wf, y * S.wf, z * W) } else p.setXYZ(i, x * L, body(x, y), z * W) }
-      const m = new T.Mesh(g, kind === 'paint' ? paint : shared[kind]); m.castShadow = kind !== 'glass'; this.add(m); this.skins.push({ m, o: (p.array as Float32Array).slice(), n: (g.attributes.normal.array as Float32Array).slice() }) }
-    const floor = new T.Mesh(new T.BoxGeometry(L * .86, .3, W * .8), shared.trim); floor.position.y = .38 + STYLE[style].lift; floor.castShadow = true; this.add(floor)
-    this.lamp = new T.SpotLight('#ffeccb', 34, 16, .42, .7, 1.6); this.lamp.position.set(L / 2 - .1, .7, 0); this.lamp.target.position.set(L / 2 + 6, -.2, 0); this.add(this.lamp, this.lamp.target) }
+    const M = models[style] ?? models[0], sx = L / M.L, sy = H / M.H, sz = W / M.W, sw = (sx + sy) / 2
+    const paint = new T.MeshPhysicalMaterial({ color, roughness: .38, metalness: .05, clearcoat: .9, clearcoatRoughness: .06, side: T.DoubleSide, envMapIntensity: .85 })
+    for (const { kind, geo } of M.parts) { const g = geo.clone(), p = g.attributes.position, round = kind === 'tyre' || kind === 'rim'
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i)
+        if (round) { const h = M.hubs[(x > 0 ? 0 : 2) + (z > 0 ? 0 : 1)], r = h.y * sw; p.setXYZ(i, h.x * sx + (x - h.x) * sw, r + (y - h.y) * sw, h.z * sz + (z - h.z) * Math.min(sw, sz)) } else p.setXYZ(i, x * sx, y * sy, z * sz) }
+      if (!round) { const n = g.attributes.normal, v = new T.Vector3(); for (let i = 0; i < n.count; i++) { v.set(n.getX(i) / sx, n.getY(i) / sy, n.getZ(i) / sz).normalize(); n.setXYZ(i, v.x, v.y, v.z) } }
+      const m = new T.Mesh(g, kind === 'paint' ? paint : shared[kind] ?? shared.trim); m.castShadow = kind !== 'glass'; m.receiveShadow = kind === 'paint'; this.add(m); this.skins.push({ m, o: (p.array as Float32Array).slice(), n: (g.attributes.normal.array as Float32Array).slice() }) }
+    const floor = new T.Mesh(new T.BoxGeometry(L * .78, .22, W * .78), shared.trim); floor.position.y = M.sill * sy + .12; floor.castShadow = true; this.add(floor)
+    const ao = new T.Mesh(new T.PlaneGeometry(L * 1.08, W * 1.22), blob.clone()); ao.rotation.x = -Math.PI / 2; ao.position.y = .012; ao.renderOrder = -1
+    ao.onBeforeRender = () => { up.set(0, 1, 0).applyQuaternion(this.getWorldQuaternion(new T.Quaternion())); (ao.material as T.MeshBasicMaterial).opacity = Math.max(0, (up.y - .85) / .15) * Math.max(0, 1 - this.position.y * 2) }; this.add(ao)
+    this.lamp = new T.SpotLight('#ffeccb', 0, 16, .42, .7, 1.6); this.lamp.visible = false; this.lamp.position.set(L / 2 - .1, .7, 0); this.lamp.target.position.set(L / 2 + 6, -.2, 0); this.add(this.lamp, this.lamp.target) }
   /** Bend the metal. Any number of dents, anywhere: x forward, y left, z up, d deep (metres). */
   dents(D: { x: number; y: number; z: number; d: number }[]) {
     const { L, W, H } = this, B = D.map(q => { const top = q.z > H * .88, end = Math.abs(q.x) / (L / 2) > Math.abs(q.y) / (W / 2) * .97 && Math.abs(q.x) > .4 * L; return { ...q, R: .34 + q.d * 1.05, dx: !top && end ? -Math.sign(q.x) : 0, dy: top ? -1 : 0, dz: !top && !end ? Math.sign(q.y) : 0 } })

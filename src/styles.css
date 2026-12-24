@@ -1,7 +1,7 @@
 :root{--ink:#0e1116;--mute:#5d6673;--line:#e3e6eb;--track:#eef0f3;--paper:#fff;--red:#e3241b;--amber:#f2a900;--amber-ink:#9a6a00;--green:#137a45;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#cfd6dc;color:var(--ink);font:500 16px/1.4 'Archivo Variable',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#shade{position:fixed;inset:auto 0 0;height:45%;background:linear-gradient(#0b0e1300,#0b0e1324);pointer-events:none}
+#shade{position:fixed;inset:auto 0 0;height:45%;background:linear-gradient(#141a2000,#141a2030);pointer-events:none}
 
 /* loader */
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#f4f5f7;transition:opacity .7s,visibility .7s;pointer-events:none;z-index:9}

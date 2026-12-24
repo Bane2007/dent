@@ -59,7 +59,7 @@ async function intro() { clean(); const me = run; focus = -.6; E = blank(); type
   const r = await ask<Answer>(0, { job: 'find', e: E, story: 'both' }); if (me === run && r.film) play(r.film) }
 
 /* ---------- 1, 2. dents, anywhere ---------- */
-const close = (snap = false) => { const k = Math.max(spec(turn).L / 4.5, spec(turn).H / 1.6); tall() ? shoot(0, 0, 3.9 * k, spin - .62, .9, snap) : shoot(0, 0, 6.4 * k, spin, .55, snap) }
+const close = (snap = false) => { const k = Math.max(spec(turn).L / 4.5, spec(turn).H / 1.6); tall() ? shoot(0, 0, 3.9 * k, spin - .62, .9, snap) : shoot(0, 0, (side() ? 8.4 : 6.4) * k, spin, .55, snap) }
 function where(i: number) { if (step !== i + 1) { clean(); turn = i; spin = i ? .75 : .9; cars[1 - i].visible = false; lay(i, { x: 0, y: 0, h: 0, lie: 'wheels' }); close(i === 0) }
   const D = dents(i), last = D[D.length - 1]
   paint(`<h1>${D.length ? 'Any more dents?' : `Where’s the <b class="c${i}">${NAME[i].toLowerCase()}</b> one hit?`}</h1>${D.length ? `<p class="big">Tap the same spot to push it deeper, or somewhere else for another dent.</p>${pills('deep', ['Scraped', 'Dented', 'Crushed'], DEPTH.indexOf(last.d))}` : `<p class="big">Tap the car, anywhere. Drag to turn it.</p>${pills('type', TYPES.map(t => t[0]), type[i])}`}${D.length ? `<div class="row"><button class="ghost" id="undo">Undo</button><button class="go">${i ? 'Done' : 'Next car'}</button></div>` : ''}`, i + 1)
