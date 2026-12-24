@@ -39,7 +39,9 @@ Dent does not decide fault. The result is an estimate, not proof.
 ## How we tested it
 - 200 new simulated crashes with blurred, human-like input, from a seed not used for any choice. 1 of 116 honest "I was stopped" claims was wrongly rejected. 91 of 284 false claims were caught. The other 193 were not. We chose to miss a false claim rather than reject an honest driver.
 - The reject rule and the search size were chosen on a separate earlier run of 182 crashes (2 of 111 honest claims rejected, 94 of 253 false claims caught).
-- This test covered cars and SUVs on one road type. Vans, wet roads and sandy roads were not tested. 14 of the 200 crashes included a flip. The same physics made and judged these crashes, so real life will be harder.
+- The 200-crash test covered cars and SUVs on one road type. 14 of the 200 crashes included a flip.
+- We then ran 150 more simulated crashes with cars, SUVs and vans on dry, wet and sandy roads. 2 of 100 honest claims were wrongly rejected. 77 of 200 false claims were caught.
+- The same physics made and judged all of these crashes, so real life will be harder.
 - Three real staged crashes from a 1978 US DOT study (RICSAC). The true story fit best in two of them and came a close second in the third. No true story was rejected. These positions were read by eye from published figures and we looked at these tests while building, so we treat them as a sanity check, not proof.
 
 ## Challenges
@@ -48,7 +50,7 @@ Dent does not decide fault. The result is an estimate, not proof.
 
 ## What we are proud of
 - It runs in the browser with no server.
-- In our simulated test, 1 of 116 honest claims was wrongly rejected.
+- In our two simulated tests, 1 of 116 and 2 of 100 honest claims were wrongly rejected.
 - It accepts cars that end on their side or roof.
 
 ## What we learned

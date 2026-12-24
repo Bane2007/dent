@@ -6,6 +6,7 @@ Scripts used to build and test Dent. Run them from the repo root after `npm inst
 |---|---|---|
 | `real3d.mjs` | Current engine on three real staged crashes (RICSAC tests 4, 8, 12). | `node research/real3d.mjs` |
 | `trust.mjs` | Current engine on new simulated crashes with blurred input: how often honest claims are rejected and false ones caught. | `SEED=20000 MS=330000 N=20 node research/trust.mjs` |
+| `agree.mjs` | Wider fairness test with the shipped settings: all three vehicle types and roads, plus how often the network and the physics search disagree. | `node research/agree.mjs` |
 | `flip.mjs` | Counts how simulated cars end up: wheels, side or roof. | `node research/flip.mjs` |
 | `flipfind.mjs` | Checks that the search can find a crash that leaves an SUV on its side or roof. | `node research/flipfind.mjs` |
 | `brain/make-data.mjs` | Simulates crashes, blurs them into what a person would report, and saves training data for the network in `brain/data/` (ignored by git). | `node research/brain/make-data.mjs` (env `N`, `W`, `SEED`) |
