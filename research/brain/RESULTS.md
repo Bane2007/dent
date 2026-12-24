@@ -65,7 +65,7 @@ The first training set always reported up to 4 dents per car, carefully placed. 
 - Retrain if, on 1 dent or random 1 to 4 dents, reads above 80% are right at least 3 points less often than claimed, or accuracy is at least 3 points below careful.
 - Retraining: 200,000 new crashes (seed 2), same network, same recipe. Each of the four mirrored or swapped copies gets its own random reporter: half careful, half with 1 to 4 dents per car and noise anywhere from careful to 0.9 m, 0.40 rad, 0.40 m, 0.28 m.
 - Ship the new weights only if, on the same 20,000 crashes, log loss is better on both 1 dent and random 1 to 4 dents (95% range of the paired difference excludes zero), accuracy there is not worse, and careful accuracy drops by at most 1 point.
-- Physics: 300 other fresh crashes (seed 91000, 9 workers, find 600 and 8, gap 0.75), careful and 1-dent evidence from the same crashes. The result is reported whatever it is; the search is not changed.
+- Physics: 300 other fresh crashes (seed 91000, 9 workers), with the app's own settings (find 300 and 6, gap 1.0; gap 0.75 is printed for comparison only), careful and 1-dent evidence from the same crashes. The result is reported whatever it is; the search is not changed.
 
 ## Limits
 
