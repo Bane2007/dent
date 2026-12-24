@@ -62,7 +62,8 @@ function roll(dt: number) { const f = reel!, i = aim(false), T1 = (i - f.hitFram
 /* ---------- 0. hook ---------- */
 async function intro() { clean(); const me = run; focus = -.6; E = blank(); type = [0, 0]; E.dentsA = [{ x: 2.25, y: -.3, z: .55, d: .35 }]; E.dentsB = [{ x: .6, y: .92, z: .6, d: .4 }]; E.restA = { x: 0, y: 0, h: .2, lie: 'wheels' }; E.restB = { x: 4.6, y: -2.2, h: 1.1, lie: 'wheels' }; build(); lay(0); lay(1)
   paint(`<div class="say"><p>I was stopped.</p><p>No, <i>I</i> was stopped.</p></div><h1>The dents know who’s right.</h1><p class="big">Tap the damage, put the cars where they stopped. Dent replays thousands of crashes to see which story the metal backs.</p><button class="go">Check a crash</button>`); tap('.go', () => { E = blank(); type = [0, 0]; build(); where(0) }); shoot(2, 1, 10, .6, .3, true)
-  const r = await ask<Answer>(0, { job: 'find', e: E, story: 'both' }); if (me === run && r.film) play(r.film) }
+  const pre = await fetch(`${import.meta.env.BASE_URL}intro.json`).then(r => r.ok ? r.json() as Promise<Film> : null).catch(() => null)   // precomputed: research/intro-film.mjs
+  const f = pre ?? (await ask<Answer>(0, { job: 'find', e: E, story: 'both' })).film; if (me === run && f) play(f) }
 
 /* ---------- 1, 2. dents, anywhere ---------- */
 const close = (snap = false) => { const k = Math.max(spec(turn).L / 4.5, spec(turn).H / 1.6); tall() ? shoot(0, 0, 3.9 * k, spin - .62, .9, snap) : shoot(0, 0, (side() ? 8.4 : 6.4) * k, spin, .55, snap) }
