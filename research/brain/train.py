@@ -1,5 +1,6 @@
 """Train Dent's brain: a small numpy MLP that reads the evidence features and guesses who was stopped and how fast each car was going.
-python research/brain/train.py   (reads research/brain/data/, writes public/brain.json, prints test metrics)
+python research/brain/train.py   (reads research/brain/data/, writes public/brain.json or $OUT, prints test metrics)
+python research/brain/train.py check   (compares the hand-written gradients with finite differences, no data needed)
 Split is by crash (group id): every mirrored/swapped copy of a crash lands on the same side. Test = 20% of crashes, never trained on.
 Validation (10% of the rest) picks the best epoch and the softmax temperature."""
 import json, os, sys, time
@@ -7,10 +8,34 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
+VW = 0.5; VS = 10.0  # speed loss weight, speed scale m/s
+
+def forward(z, P):
+    h1 = np.maximum(0, z @ P['W1'] + P['b1']); h2 = np.maximum(0, h1 @ P['W2'] + P['b2']); return h1, h2, h2 @ P['W3'] + P['b3']
+def softmax(l, T=1.0):
+    l = l / T; l = l - l.max(1, keepdims=True); e = np.exp(l); return e / e.sum(1, keepdims=True)
+def gradients(z, y, v, P):   # of mean cross entropy + VW * mean squared speed error
+    n = len(y); h1, h2, o = forward(z, P); p = softmax(o[:, :3])
+    g = np.zeros_like(o); g[:, :3] = p; g[np.arange(n), y] -= 1; g[:, :3] /= n
+    g[:, 3:] = VW * 2 * (o[:, 3:] - v) / n / 2
+    G = {'W3': h2.T @ g, 'b3': g.sum(0)}; d2 = (g @ P['W3'].T) * (h2 > 0)
+    G['W2'] = h1.T @ d2; G['b2'] = d2.sum(0); d1 = (d2 @ P['W2'].T) * (h1 > 0)
+    G['W1'] = z.T @ d1; G['b1'] = d1.sum(0); return G
+if sys.argv[1:] == ['check']:
+    r = np.random.default_rng(1); n = 16; z, y, v = r.normal(size=(n, 9)), r.integers(0, 3, n), r.normal(size=(n, 2))
+    P = {'W1': r.normal(size=(9, 7)), 'b1': r.normal(size=7), 'W2': r.normal(size=(7, 7)), 'b2': r.normal(size=7), 'W3': r.normal(size=(7, 5)), 'b3': r.normal(size=5)}
+    def loss(): o = forward(z, P)[2]; return -np.log(softmax(o[:, :3])[np.arange(n), y]).mean() + VW * ((o[:, 3:] - v) ** 2).mean()
+    G = gradients(z, y, v, P); worst = 0
+    for k in P:
+        for i in np.ndindex(P[k].shape):
+            old = P[k][i]; P[k][i] = old + 1e-6; up = loss(); P[k][i] = old - 1e-6; down = loss(); P[k][i] = old
+            worst = max(worst, abs((up - down) / 2e-6 - G[k][i]))
+    print(f'largest gradient error {worst:.1e}'); assert worst < 1e-6; sys.exit()
+
 meta = json.load(open(os.path.join(HERE, 'data', 'meta.json')))
 D = np.fromfile(os.path.join(HERE, 'data', 'rows.f32'), dtype=np.float32).reshape(-1, 5 + meta['dim'])
 grp, story, V, variant, X = D[:, 0].astype(np.int64), D[:, 1].astype(np.int64), D[:, 2:4].astype(np.float64), D[:, 4].astype(np.int64), D[:, 5:]  # float32 view, saves RAM
-H = int(os.environ.get('H', 128)); EPOCHS = int(os.environ.get('EPOCHS', 40)); LR = float(os.environ.get('LR', 2e-3)); VW = 0.5; VS = 10.0  # speed loss weight, speed scale m/s
+H = int(os.environ.get('H', 128)); EPOCHS = int(os.environ.get('EPOCHS', 40)); LR = float(os.environ.get('LR', 2e-3))
 
 u = (grp * 2654435761 % 2**32) / 2**32            # fixed hash of the crash id: same split every run
 test, val = u < 0.2, (u >= 0.2) & (u < 0.28)
@@ -25,10 +50,6 @@ P = dict(zip(['W1', 'b1'], init(X.shape[1], H))); P.update(zip(['W2', 'b2'], ini
 P['W3'] *= .1
 M = {k: np.zeros_like(v) for k, v in P.items()}; S = {k: np.zeros_like(v) for k, v in P.items()}
 
-def forward(z, P):
-    h1 = np.maximum(0, z @ P['W1'] + P['b1']); h2 = np.maximum(0, h1 @ P['W2'] + P['b2']); return h1, h2, h2 @ P['W3'] + P['b3']
-def softmax(l, T=1.0):
-    l = l / T; l = l - l.max(1, keepdims=True); e = np.exp(l); return e / e.sum(1, keepdims=True)
 def evaluate(idx, P, T=1.0):
     _, _, o = forward(Z[idx], P); p = softmax(o[:, :3], T); y = story[idx]
     ce = -np.log(p[np.arange(len(y)), y] + 1e-12).mean(); return ce, (p.argmax(1) == y).mean(), p, o[:, 3:] * VS
@@ -37,13 +58,7 @@ ti = np.where(train)[0]; vi = np.where(val)[0]; B = 512; step = 0; best = (1e9, 
 for ep in range(EPOCHS):
     rng.shuffle(ti); lr = LR * 0.5 * (1 + np.cos(np.pi * ep / EPOCHS))
     for s in range(0, len(ti), B):
-        j = ti[s:s + B]; z, y, v = Z[j], story[j], V[j] / VS; n = len(j)
-        h1, h2, o = forward(z, P); p = softmax(o[:, :3])
-        g = np.zeros_like(o); g[:, :3] = p; g[np.arange(n), y] -= 1; g[:, :3] /= n
-        g[:, 3:] = VW * 2 * (o[:, 3:] - v) / n / 2
-        G = {'W3': h2.T @ g, 'b3': g.sum(0)}; d2 = (g @ P['W3'].T) * (h2 > 0)
-        G['W2'] = h1.T @ d2; G['b2'] = d2.sum(0); d1 = (d2 @ P['W2'].T) * (h1 > 0)
-        G['W1'] = z.T @ d1; G['b1'] = d1.sum(0); step += 1
+        j = ti[s:s + B]; G = gradients(Z[j], story[j], V[j] / VS, P); step += 1
         for k in P:
             if k[0] == 'W': G[k] += 1e-5 * P[k]
             M[k] = .9 * M[k] + .1 * G[k]; S[k] = .999 * S[k] + .001 * G[k] ** 2
@@ -83,6 +98,6 @@ out = {'v': 1, 'dim': int(X.shape[1]), 'hidden': H, 'T': float(f'{T:.4g}'), 'vs'
        'test': {'crashes': int(len(te)), 'accuracy': round(float(acc), 4), 'confusion': cm.tolist(), 'calibration': cal,
                 'confident80': {'share': round(float((conf > .8).mean()), 4), 'accuracy': round(float((pred[conf > .8] == y[conf > .8]).mean()), 4)},
                 'speedMAEkmh': round(float(err.mean()), 2)}, 'data': {'crashes': meta['crashes'], 'rows': meta['rows']}}
-js = json.dumps(out, separators=(',', ':')); open(os.path.join(ROOT, 'public', 'brain.json'), 'w').write(js)
-print(f'wrote public/brain.json {len(js) / 1024:.0f} KB')
+dst = os.environ.get('OUT', os.path.join(ROOT, 'public', 'brain.json')); js = json.dumps(out, separators=(',', ':')); open(dst, 'w').write(js)
+print(f'wrote {dst} {len(js) / 1024:.0f} KB')
 np.save(os.path.join(HERE, 'data', 'test_check.npy'), np.c_[te[:20], p[:20], vv[:20]])

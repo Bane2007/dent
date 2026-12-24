@@ -56,6 +56,17 @@ With 120,000 crashes the same network reached 75.2% test accuracy and 10.2 km/h 
 
 The app's Van became a high-roof van: `{ L: 5.2, W: 2, H: 2.5, m: 2400 }` (was H 2.1). `research/brain/gen.mjs` SPECS was updated to match, the 200,000-crash dataset regenerated with the same seed and command, and the network retrained with the same recipe. Features are normalised by the training data's own mean and spread, so no fixed range needed changing. Every number above is from this retrain. Old (H 2.1) vs new (H 2.5): test accuracy 76.3% vs 75.8%; confident > 0.8 44.1% at 89.1% vs 44.3% at 89.1%; speed MAE 9.9 vs 10.2 km/h; fresh-crash check 75.9% / 43.5% at 89.5% / 9.8 km/h vs 76.3% / 45.7% at 88.8% / 9.9 km/h. The network size is capped by the 300 KB file budget.
 
+## Sparse evidence: the plan, fixed before looking at any result
+
+The first training set always reported up to 4 dents per car, carefully placed. Real people may tap one dent and place the cars roughly.
+
+- Tool: `research/brain/sparse.mjs`. 20,000 fresh crashes, seed 910000, 9 workers, stories balanced. The same crashes are blurred seven ways: careful (the first training recipe); only the deepest dent on each car; 2 dents; a random 1 to 4 per car; cars placed loosely (0.8 m and 0.35 rad instead of 0.3 m and 0.14 rad); dents placed roughly (0.35 m along, 0.25 m across and up, instead of 0.12 and 0.08); 1 dent with everything loose.
+- Measured for each: accuracy, log loss, mean claimed probability, and share, accuracy and claimed probability of reads above 80%.
+- Retrain if, on 1 dent or random 1 to 4 dents, reads above 80% are right at least 3 points less often than claimed, or accuracy is at least 3 points below careful.
+- Retraining: 200,000 new crashes (seed 2), same network, same recipe. Each of the four mirrored or swapped copies gets its own random reporter: half careful, half with 1 to 4 dents per car and noise anywhere from careful to 0.9 m, 0.40 rad, 0.40 m, 0.28 m.
+- Ship the new weights only if, on the same 20,000 crashes, log loss is better on both 1 dent and random 1 to 4 dents (95% range of the paired difference excludes zero), accuracy there is not worse, and careful accuracy drops by at most 1 point.
+- Physics: 300 other fresh crashes (seed 91000, 9 workers, find 600 and 8, gap 0.75), careful and 1-dent evidence from the same crashes. The result is reported whatever it is; the search is not changed.
+
 ## Limits
 
 - Trained only on Dent's own simulator. Real crashes have crumple zones, braking, kerbs, bounces, people moving cars after the crash and messy memories, so real-world accuracy will be lower than these numbers. It has never been tested on a real crash.
