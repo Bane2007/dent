@@ -72,7 +72,7 @@ export class CarMesh extends T.Group {
     const { L, W, H } = this, B = D.map(q => { const top = q.z > H * .88, end = Math.abs(q.x) / (L / 2) > Math.abs(q.y) / (W / 2) * .97 && Math.abs(q.x) > .4 * L; return { ...q, R: .34 + q.d * 1.05, dx: !top && end ? -Math.sign(q.x) : 0, dy: top ? -1 : 0, dz: !top && !end ? Math.sign(q.y) : 0 } })
     for (const { m, o, n } of this.skins) { const p = m.geometry.attributes.position as T.BufferAttribute, q = m.geometry.attributes.normal as T.BufferAttribute, w = new Float32Array(p.count); let any = false
       for (let i = 0; i < p.count; i++) { const X = o[3 * i], Y = o[3 * i + 1], Z = o[3 * i + 2]; let ax = 0, ay = 0, az = 0, W0 = 0; for (const b of B) { const d = Math.hypot(X - b.x, (Y - b.z) * .8, Z + b.y), k = Math.exp(-((d / b.R) ** 2) * 1.4); if (k < .01) continue; const f = b.d * 1.25 * k * (1 + .3 * Math.sin(X * 9 + Z * 14) * Math.sin(Y * 15 + X * 6)); ax += b.dx * f; ay += b.dy * f + b.d * .2 * k * Math.sin(X * 11 + Z * 8); az += b.dz * f; W0 = Math.max(W0, k) }
-        w[i] = W0; if (W0 > .02) any = true; const l = Math.hypot(ax, ay, az), c = l > .75 ? .75 / l : 1; p.setXYZ(i, X + ax * c, Y + ay * c, Z + az * c) }
+        w[i] = W0; if (W0 > .02) any = true; const l = Math.hypot(ax, ay, az), c = l > .5 ? .5 / l : 1; p.setXYZ(i, X + ax * c, Y + ay * c, Z + az * c) }
       p.needsUpdate = true; q.array.set(n)
       if (any) { m.geometry.computeVertexNormals(); for (let i = 0; i < p.count; i++) { const k = Math.min(1, w[i] * 2.5); q.setXYZ(i, n[3 * i] * (1 - k) + q.getX(i) * k, n[3 * i + 1] * (1 - k) + q.getY(i) * k, n[3 * i + 2] * (1 - k) + q.getZ(i) * k) } }
       q.needsUpdate = true; m.geometry.computeBoundingSphere() } }

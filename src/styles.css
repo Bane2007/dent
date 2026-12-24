@@ -53,7 +53,7 @@ h1{font-weight:850;font-stretch:115%;font-size:clamp(26px,4.2vw,38px);line-heigh
 .stamp{justify-self:center;padding:7px 16px 6px;border:3px solid currentColor;border-radius:10px;font-weight:900;font-stretch:125%;font-size:15px;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-3deg);animation:stamp .55s cubic-bezier(.3,1.5,.5,1) .15s backwards!important}
 .stamp.yes{color:var(--green)}.stamp.no{color:var(--ink)}.stamp.tie{color:#3d5a80}.stamp.none{color:#8a929e}
 @keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(1.9)}}
-.fit{list-style:none;padding:0;display:grid;gap:7px;width:100%;font-size:14px;color:var(--mute)}.fit li{display:grid;grid-template-columns:118px 1fr 78px;gap:10px;align-items:center;text-align:left}
+.fit{list-style:none;padding:0;display:grid;gap:7px;width:100%;font-size:14px;color:var(--mute)}.fit li{display:grid;grid-template-columns:112px 1fr 106px;gap:10px;align-items:center;text-align:left}
 .fit i{height:8px;border-radius:9px;background:var(--track);overflow:hidden}.fit b{display:block;height:100%;border-radius:9px;background:#b9c0ca;transform-origin:left;animation:grow .9s var(--ease) .3s backwards}@keyframes grow{from{transform:scaleX(0)}}
 .fit .me{color:var(--ink);font-weight:750}.fit .me b{background:var(--ink)}.fit em{font-style:normal;text-align:right}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -64,3 +64,6 @@ h1{font-weight:850;font-stretch:115%;font-size:clamp(26px,4.2vw,38px);line-heigh
 #ui>.go,#ui>.row,#ui>.pills,#ui>.two{justify-self:stretch}#ui .two{justify-content:flex-start}.stamp{justify-self:start}.small{justify-content:flex-start}
 #ui.s3:not(:has(#lie)){left:50%;top:84px;transform:translateX(-50%);width:min(980px,calc(100% - 40px));justify-items:center;text-align:center}
 #shade{display:none}}
+
+.why{display:grid;gap:10px;width:100%;text-align:left}.why p{font-size:14px;color:var(--mute)}.why .pills{justify-self:center}
+.s0 .row .go{flex:1.4}

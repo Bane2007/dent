@@ -1,54 +1,58 @@
-# Dent: Devpost story (draft for Tanvi to check)
-
-Every claim below must match the app or the README. Tanvi: cut anything you cannot see working.
-
-## Name
-Dent
+# Dent
 
 ## Tagline
-Two cars, two stories, one set of dents. Dent checks which story the metal agrees with.
+Which story fits the dents? Two drivers both say "I was stopped". Dent checks which story fits the damage.
 
 ## Inspiration
-After a small crash, both drivers often say the same thing: "I was stopped." There is no camera and no witness. What is left is bent metal and where the cars ended up. Insurers and police read that by eye. We wanted a tool anyone could use on a phone at the roadside to check whether a story is even possible.
+After a small crash, both drivers may say the same thing: "I was stopped." Sometimes there is no camera and no witness. What is left is the damage and the places where the cars stopped. Today, people often have to judge it by eye. We wanted a tool anyone could use on a phone at the roadside to check which story fits the damage.
 
 ## What it does
-- You tap where each car is dented and drag both cars to where they stopped.
-- Each driver picks a story, such as "I was stopped" or "I was turning left".
-- Dent simulates thousands of 3D crashes for each story and finds the ones that leave the same dents and the same stopping places.
-- If a story fits clearly worse than the best one, Dent says "The dents don’t back you up." If two stories fit about as well, it says "Too close to call", shows how well each of the three stories fits, and says what would settle it. If no crash it tries ends like the evidence, it asks you to check the dents and stopping places.
-- It does not decide fault. It tells you which stories the physics can and cannot support.
+Dent checks the claim "I was stopped" against the damage to two cars.
+
+1. Tap where each car is dented.
+2. Drag both cars to where they stopped.
+3. Choose which driver says "I was stopped."
+4. Read the result: "Story fits", "Story doesn't fit" or "Too close to call". A replay shows the crash.
+
+A neural network gives a quick first read. Then a physics search simulates thousands of 3D crashes for each of three stories: red was stopped, yellow was stopped, or both were moving. It looks for crashes that leave similar dents and stopping places. The physics search makes the final call.
+
+Dent rejects a story only when it fits clearly worse than the best one. If two stories fit about as well, it says "Too close to call", shows how well each of the three stories fits, and suggests adding missed dents or placing the cars more exactly. If no crash it tries ends like the evidence, it asks you to check the dents and stopping places.
+
+A "Try an example" button on the first screen loads a simulated crash with a clear answer and shows its result at once.
+
+Dent does not decide fault. The result is an estimate, not proof.
 
 ## How we built it
-- A 3D crash engine written for this project (`src/crash3d.ts`). Each car is a rigid body with a shell of about 80 points that crush and stay crushed, four sprung tyres, wheels that jam when metal bends into them, a roof that can hit the road, second hits, and rolling when a wheel catches a kerb or soft ground.
-- A search over 21 unknowns (speeds, angle, steering, braking, grip, weight, stiffness and more) that runs once per story (`src/infer3d.ts`), in a Web Worker so the page stays smooth.
+- A 3D crash engine written for this project (`src/crash3d.ts`). Each car has a shell of 66 points that crush and stay crushed. It also models tyres, jammed wheels, second hits and rollovers.
+- A search over 21 unknowns (speeds, angle, steering, braking, grip, weight, stiffness and more) that runs once per story (`src/infer3d.ts`). It runs in the background of the browser so the page stays smooth.
 - Three.js for the scene, TypeScript and Vite for the app. It runs fully in the browser: no key, no server, nothing uploaded.
 
 ## How AI is used, and how we keep it responsible
-- A neural network trained on 200,000 crashes from our own simulator gives an instant first read: how likely each story is, and rough impact speeds. On 40,000 held-out crashes it names who was stopped 75.8% of the time (chance is 33%), and 89.1% of the time when it is above 80% sure. It runs on the phone in about 0.1 ms.
-- Then Dent uses simulation-based inference: instead of guessing from photos, it searches for crashes that could have produced the evidence and compares how well each story can explain it.
+- A neural network trained on 200,000 crashes from our own simulator gives a quick first read: how likely each story is, and rough impact speeds. On 40,000 held-out simulated crashes it picks the right story out of three 75.8% of the time (chance is 33%). When it is above 80% sure, which is 44% of crashes, it is right 89.1% of the time. Each guess takes about 0.06 to 0.1 ms in our Node tests.
+- Then a physics search looks for crashes that could have left this damage and compares the three stories. This is called simulation-based inference. The search works from the evidence, not from the network's guess.
 - We do not use a chatbot or send anyone's data to a model. Crash evidence never leaves the phone.
-- It only rejects a story when the gap is large (over 0.75 in fit score). Close calls are reported as "Too close to call", never as a verdict.
-- Speeds are rough, so the app shows words, not numbers, to avoid false precision.
+- It rejects a story only when it fits clearly worse than the best one. Close calls are reported as "Too close to call", never as a verdict.
+- Speeds are rough, so the app shows words, not numbers.
 - It states plainly that it is not evidence for a court.
+- The team used Claude (Anthropic) as an AI coding assistant to help write code and docs. Dent itself runs no chatbot or cloud model.
 
 ## How we tested it
-- 108 new simulated crashes with blurred, human-like input, none used to tune any setting: 1 of 63 honest "I was stopped" claims was wrongly rejected, and 54 of 153 false claims were caught.
+- 200 new simulated crashes with blurred, human-like input, from a seed not used for any choice. 1 of 116 honest "I was stopped" claims was wrongly rejected. 91 of 284 false claims were caught. The other 193 were not. We chose to miss a false claim rather than reject an honest driver.
+- The reject rule and the search size were chosen on a separate earlier run of 182 crashes (2 of 111 honest claims rejected, 94 of 253 false claims caught).
+- This test covered cars and SUVs on one road type. Vans, wet roads and sandy roads were not tested. 14 of the 200 crashes included a flip. The same physics made and judged these crashes, so real life will be harder.
 - Three real staged crashes from a 1978 US DOT study (RICSAC). The true story fit best in two of them and came a close second in the third. No true story was rejected. These positions were read by eye from published figures and we looked at these tests while building, so we treat them as a sanity check, not proof.
-- [Aaron: results from 10 people trying it go here.]
-- [Evan: phone test results go here.]
 
 ## Challenges
-- Making dents that stay dented and wheels that jam, without a full physics library, fast enough to run thousands of times on a phone.
-- Being honest about uncertainty. We added the "clearly worse" rule and measured how often honest drivers get wrongly blamed.
+- Making dents that stay dented and wheels that jam, without a full physics library, fast enough to run thousands of times in a browser.
+- Deciding when to say "Too close to call". We added the "clearly worse" rule and measured how often honest drivers get wrongly rejected.
 
 ## What we are proud of
-- It runs in the browser with no server. [Evan: add measured time per check on a phone.]
-- An honest driver is very rarely rejected (1 in 63 in our test).
-- It can handle cars ending on their side or roof.
+- It runs in the browser with no server.
+- In our simulated test, 1 of 116 honest claims was wrongly rejected.
+- It accepts cars that end on their side or roof.
 
 ## What we learned
-- A fair tool often has to say "the dents alone can’t settle it". Catching every lie would mean wrongly blaming honest people.
-- Testing on crashes the model never saw changed our numbers more than any feature did.
+- A fair tool often has to say "the dents alone can't settle it". Catching every false claim would mean wrongly rejecting honest drivers.
 
 ## What's next
 - Walls, poles and slopes.
@@ -62,9 +66,9 @@ More than two vehicles, walls, poles, slopes, motorbikes, people, airborne crash
 TypeScript, Three.js, Vite, Web Workers, WebGL
 
 ## Credits
-Car model "Car Concept" (Khronos glTF Sample Assets, CC BY 4.0, from a CC0 model by Unity Fan), Poly Haven night street and asphalt (CC0), Archivo font (OFL). Sounds are generated in code.
-
-## TL;DR
-- Draft Devpost text for Dent, ready for Tanvi's 18:00 check.
-- All numbers come from the README tests. Aaron and Evan's results still need adding.
-- AI is described honestly as simulation-based inference, not a chatbot.
+- Car: "Car" by Quaternius, CC0. https://poly.pizza/m/unqqkULtRU
+- SUV: "SUV" by Quaternius, CC0. https://poly.pizza/m/xsMtZhBkxL
+- Van: "Generic Van" by PuKkBuMXDD, CC BY (Creative Commons Attribution, via Poly Pizza). https://poly.pizza/m/BbRojf2v3H
+- Sky light: "Wide Street 02" HDRI by Sergej Majboroda, Poly Haven, CC0. https://polyhaven.com/a/wide_street_02
+- Asphalt: Poly Haven, CC0. Trees, kerbs, lines and bollards are made in code.
+- Font: Archivo, OFL. Sounds are made in code.
