@@ -15,7 +15,7 @@ After a small crash, both drivers often say the same thing: "I was stopped." The
 - You tap where each car is dented and drag both cars to where they stopped.
 - Each driver picks a story, such as "I was stopped" or "I was turning left".
 - Dent simulates thousands of 3D crashes for each story and finds the ones that leave the same dents and the same stopping places.
-- If a story fits clearly worse than the best one, Dent says "The dents don’t back you up." If two stories fit about as well, it says either could be right and "The dents alone can’t settle it." If no crash it tries ends like the evidence, it asks you to check the dents and stopping places.
+- If a story fits clearly worse than the best one, Dent says "The dents don’t back you up." If two stories fit about as well, it says "Too close to call", shows how well each of the three stories fits, and says what would settle it. If no crash it tries ends like the evidence, it asks you to check the dents and stopping places.
 - It does not decide fault. It tells you which stories the physics can and cannot support.
 
 ## How we built it
@@ -24,9 +24,10 @@ After a small crash, both drivers often say the same thing: "I was stopped." The
 - Three.js for the scene, TypeScript and Vite for the app. It runs fully in the browser: no key, no server, nothing uploaded.
 
 ## How AI is used, and how we keep it responsible
-- Dent uses simulation-based inference: instead of guessing from photos, it searches for crashes that could have produced the evidence and compares how well each story can explain it.
+- A neural network trained on 200,000 crashes from our own simulator gives an instant first read: how likely each story is, and rough impact speeds. On 40,000 held-out crashes it names who was stopped 76.3% of the time (chance is 33%), and 89.1% of the time when it is above 80% sure. It runs on the phone in about 0.1 ms.
+- Then Dent uses simulation-based inference: instead of guessing from photos, it searches for crashes that could have produced the evidence and compares how well each story can explain it.
 - We do not use a chatbot or send anyone's data to a model. Crash evidence never leaves the phone.
-- It only rejects a story when the gap is large (over 0.75 in fit score). Close calls are reported as "could be right", never as a verdict.
+- It only rejects a story when the gap is large (over 0.75 in fit score). Close calls are reported as "Too close to call", never as a verdict.
 - Speeds are rough, so the app shows words, not numbers, to avoid false precision.
 - It states plainly that it is not evidence for a court.
 

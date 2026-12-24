@@ -2,14 +2,19 @@ import * as T from 'three'
 import '@fontsource-variable/archivo/standard.css'
 import './styles.css'
 import { CarMesh, loadCar } from './car.ts'
-import { at, cam, canvas, loadStreet, photo, render, resize, shoot, world } from './stage.ts'
+import { at, cam, canvas, loadStreet, photo, render, resize as size, shoot as aim0, world } from './stage.ts'
 import { crash, thump, wake } from './sound.ts'
+import { guess, loadBrain } from './brain.ts'
 import type { Dent, Evidence, Found, Lie, Rest, Story } from './infer3d.ts'
 import type { Spec } from './crash3d.ts'
 
 type Film = { frames: number[][][]; rest: { x: number; y: number; h: number }[]; hitAt: [number, number]; hitFrame: number }
 type Answer = Found & { film: Film | null }
 type Live = { k: number; sims: number; rest: { x: number; y: number; h: number }[] | null }
+// Wide screens: the panel sits on the left, so the scene's centre moves right and the camera stops lifting for a bottom sheet.
+const side = () => innerWidth >= 900 && innerWidth / innerHeight > 1.15
+const shoot = (x: number, z: number, w: number, az: number, el: number, snap = false, lift = 0) => aim0(x, z, w, az, el, snap, side() ? 0 : lift)
+const resize = () => { size(); if (side()) cam.setViewOffset(innerWidth, innerHeight, -Math.min(250, innerWidth * .2), 0, innerWidth, innerHeight); else cam.clearViewOffset(); cam.updateProjectionMatrix() }
 const $ = <E extends HTMLElement>(s: string) => document.querySelector(s) as E, ui = $('#ui'), dots = $('#dots'), tall = () => innerHeight > innerWidth
 const NAME = ['Red', 'Yellow'], PAINT = ['#d3121c', '#f2a900'], TYPES: [string, Spec][] = [['Car', { L: 4.5, W: 1.85, H: 1.42, m: 1500 }], ['SUV', { L: 4.75, W: 1.95, H: 1.75, m: 2150 }], ['Van', { L: 5.2, W: 2, H: 2.1, m: 2400 }]]
 const ROADS: [string, [number, number]][] = [['Dry road', [.6, .85]], ['Wet', [.35, .6]], ['Sandy', [.3, .5]]], LIES: [string, Lie][] = [['On its wheels', 'wheels'], ['On its side', 'side'], ['On its roof', 'roof']], DEPTH = [.1, .25, .48]
@@ -30,7 +35,7 @@ const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0)
 function lay(i: number, r: Rest = rest(i)) { const c = cars[i], s = spec(i), roll = r.lie === 'wheels' ? 0 : r.lie === 'side' ? Math.PI / 2 : Math.PI; c.quaternion.setFromAxisAngle(Y, r.h).multiply(new T.Quaternion().setFromAxisAngle(X, roll)); c.position.set(0, 0, 0); const mid = new T.Vector3(0, r.lie === 'wheels' ? 0 : s.H / 2, 0).applyQuaternion(c.quaternion); c.position.set(r.x - mid.x, r.lie === 'wheels' ? 0 : r.lie === 'side' ? s.W / 2 - mid.y : s.H / 2 - mid.y, -r.y - mid.z) }
 function build() { cars.forEach(c => world.remove(c)); cars = [0, 1].map(i => new CarMesh(spec(i).L, spec(i).W, spec(i).H, PAINT[i], type[i])); cars.forEach((c, i) => { world.add(c); c.dents(dents(i)) }) }
 function clean() { reel = null; run++; [...outline, ...ghosts.flat(), ...trail, bits].forEach(o => o.visible = false); cars.forEach(c => c.visible = true) }
-function paint(html: string, n = 0) { const same = n === step && n !== 5; step = n; ui.className = 's' + n + (same ? ' still' : ''); ui.innerHTML = html; dots.innerHTML = n && n < 5 ? [1, 2, 3, 4].map(k => `<li class="${k <= n ? 'on' : ''}"></li>`).join('') : '' }
+function paint(html: string, n = 0) { const same = n === step && n !== 5; step = n; ui.className = 's' + n + (same ? ' still' : ''); ui.innerHTML = html; const cur = n === 2 ? 1 : n > 2 ? n - 1 : n; dots.innerHTML = n ? ['Dents', 'Stops', 'Claim', 'Verdict'].map((t, k) => `<li class="${k + 1 === cur ? 'now' : k + 1 < cur ? 'on' : ''}">${k + 1}<span> ${t}</span></li>`).join('') : '' }
 const tap = (sel: string, f: (i: number, el: HTMLElement) => void) => ui.querySelectorAll<HTMLElement>(sel).forEach((e, i) => e.onclick = () => { wake(); f(i, e) })
 const pills = (id: string, names: string[], on: number) => `<div class="pills" id="${id}">${names.map((t, k) => `<button aria-pressed="${k === on}">${t}</button>`).join('')}</div>`
 
@@ -50,7 +55,7 @@ function roll(dt: number) { const f = reel!, i = aim(false), T1 = (i - f.hitFram
 
 /* ---------- 0. hook ---------- */
 async function intro() { clean(); const me = run; focus = -.6; E = blank(); type = [0, 0]; E.dentsA = [{ x: 2.25, y: -.3, z: .55, d: .35 }]; E.dentsB = [{ x: .6, y: .92, z: .6, d: .4 }]; E.restA = { x: 0, y: 0, h: .2, lie: 'wheels' }; E.restB = { x: 4.6, y: -2.2, h: 1.1, lie: 'wheels' }; build(); lay(0); lay(1)
-  paint(`<h1><q>I was stopped.</q></h1><p class="big">Two drivers, two stories. See which one fits the dents.</p><button class="go">Check my crash</button>`); tap('.go', () => { E = blank(); type = [0, 0]; build(); where(0) }); shoot(2, 1, 10, .6, .3, true)
+  paint(`<div class="say"><p>I was stopped.</p><p>No, <i>I</i> was stopped.</p></div><h1>The dents know who’s right.</h1><p class="big">Tap the damage, put the cars where they stopped. Dent replays thousands of crashes to see which story the metal backs.</p><button class="go">Check a crash</button>`); tap('.go', () => { E = blank(); type = [0, 0]; build(); where(0) }); shoot(2, 1, 10, .6, .3, true)
   const r = await ask<Answer>(0, { job: 'find', e: E, story: 'both' }); if (me === run && r.film) play(r.film) }
 
 /* ---------- 1, 2. dents, anywhere ---------- */
@@ -76,19 +81,22 @@ function placeUi() { const road = ROADS.findIndex(r => r[1][0] === E.mu[0]); out
   tap('#lie button', k => { rest(picked).lie = LIES[k][1]; lay(picked); placeUi() }); tap('#road button', k => { E.mu = ROADS[k][1]; placeUi() }); tap('.go', claim) }
 
 /* ---------- 4. the claim ---------- */
+let first: ReturnType<typeof guess> = null
+const pct = (v: number) => `${Math.round(v * 100)}%`
+const read = () => first ? `<div class="brain"><b>Neural network, first read</b><ul class="fit">${(['A', 'B', 'both'] as const).map((k, j) => `<li><span>${TELL[j]}</span><i><b style="width:${Math.max(3, first!.p[k] * 100).toFixed(0)}%"></b></i><em>${pct(first!.p[k])}</em></li>`).join('')}</ul></div>` : ''
 let jobs: Promise<Answer>[] = [], count = [0, 0, 0], prog = [0, 0, 0]
-function claim() { clean(); lay(0); lay(1); count = [0, 0, 0]; prog = [0, 0, 0]; const e = structuredClone(E); jobs = (['A', 'B', 'both'] as Story[]).map((story, i) => ask<Answer>(i, { job: 'find', e, story }, l => { count[i] = l.sims; prog[i] = l.k; if (l.rest && step === 4) ghostAt(i, l.rest); const b = document.querySelector<HTMLElement>('.bar i'), n = document.querySelector('#n'); if (b) b.style.width = `${8 + 90 * Math.min(...prog)}%`; if (n) n.textContent = count.reduce((a, c) => a + c).toLocaleString('en') }))
-  shoot((E.restA.x + E.restB.x) / 2, -(E.restA.y + E.restB.y) / 2, span() * 1.05, Math.PI / 2 - .35, .95, false, tall() ? .3 : .4); paint(`<h1>Who says <q>I was stopped</q>?</h1><div class="who">${NAME.map((n, i) => `<button class="c${i}">${n}</button>`).join('')}</div>`, 4); tap('.who button', judge) }
+function claim() { clean(); first = guess(E); lay(0); lay(1); count = [0, 0, 0]; prog = [0, 0, 0]; const e = structuredClone(E); jobs = (['A', 'B', 'both'] as Story[]).map((story, i) => ask<Answer>(i, { job: 'find', e, story }, l => { count[i] = l.sims; prog[i] = l.k; if (l.rest && step === 4) ghostAt(i, l.rest); const b = document.querySelector<HTMLElement>('.bar i'), n = document.querySelector('#n'); if (b) b.style.width = `${8 + 90 * Math.min(...prog)}%`; if (n) n.textContent = count.reduce((a, c) => a + c).toLocaleString('en') }))
+  shoot((E.restA.x + E.restB.x) / 2, -(E.restA.y + E.restB.y) / 2, span() * 1.05, Math.PI / 2 - .35, .95, false, tall() ? .3 : .4); paint(`<h1>Who says <q>I was stopped</q>?</h1><div class="who">${NAME.map((n, i) => `<button class="c${i}">${n}</button>`).join('')}</div>${read()}`, 4); tap('.who button', judge) }
 function ghostAt(i: number, r: NonNullable<Live['rest']>) { const t = E.restA.h - r[0].h, c = Math.cos(t), s = Math.sin(t); ghosts[i].forEach((g, k) => { g.visible = true; const x = r[k].x - r[0].x, y = r[k].y - r[0].y; flat(g, spec(k), { x: E.restA.x + c * x - s * y, y: E.restA.y + s * x + c * y, h: r[k].h + t }, .1, .04) }) }
-async function judge(i: number) { const me = run; paint(`<h1><span id="n">${count.reduce((a, c) => a + c).toLocaleString('en')}</span> crashes tried</h1><p class="big">Looking for ones that end exactly like yours.</p><div class="bar"><i></i></div>`, 4); answers = await Promise.all(jobs); if (me === run) answer(i, true) }
+async function judge(i: number) { const me = run; paint(`<h1><span id="n">${count.reduce((a, c) => a + c).toLocaleString('en')}</span> crashes tried</h1><p class="big">The physics search is checking the network’s read against crashes that end exactly like yours.</p><div class="bar"><i></i></div>${read()}`, 4); answers = await Promise.all(jobs); if (me === run) answer(i, true) }
 const GAP = .75, POOR = 3.2   // from research/trust.mjs: on 108 fresh crashes, 1 of 63 honest claims was rejected at this gap
 const word = (v: number) => v * 3.6 < 6 ? 'stopped' : v * 3.6 < 30 ? 'slow' : v * 3.6 < 65 ? 'at town speed' : 'fast'
 const TELL = ['Red stopped', 'Yellow stopped', 'Both moving']
-function answer(i: number, story: boolean) { const mine = answers[i], best = answers.reduce((a, b) => b.misfit < a.misfit ? b : a), none = best.misfit > POOR, no = !none && mine.misfit - best.misfit > GAP, others = answers.filter(a => a !== mine && a.misfit - best.misfit <= GAP), yes = !none && !no && !others.length, r = story && mine.film ? mine : best, who = `<b class="c${i}">${NAME[i].toLowerCase()}</b>`, rival = TELL[answers.indexOf(mine === best ? others[0] ?? best : best)].toLowerCase(); clean(); focus = 1
+function answer(i: number, story: boolean) { const mine = answers[i], best = answers.reduce((a, b) => b.misfit < a.misfit ? b : a), none = best.misfit > POOR, no = !none && mine.misfit - best.misfit > GAP, others = answers.filter(a => a !== mine && a.misfit - best.misfit <= GAP), yes = !none && !no && !others.length, r = story && mine.film ? mine : best, who = `<b class="c${i}">${NAME[i].toLowerCase()}</b>`, rival = TELL[answers.indexOf(mine === best ? others[0] ?? best : best)]; clean(); focus = 1
   const fit = `<ul class="fit">${answers.map((a, k) => `<li class="${a === mine ? 'me' : ''}"><span>${TELL[k]}</span><i><b style="width:${Math.max(6, 100 * Math.exp(-(a.misfit - best.misfit) / GAP)).toFixed(0)}%"></b></i><em>${none ? 'poor' : a.misfit - best.misfit <= GAP ? a === best ? 'best fit' : 'fits too' : 'doesn’t fit'}</em></li>`).join('')}</ul>`
-  paint(`<h1>${none ? 'Something doesn’t add up.' : no ? `The dents don’t back ${who} up.` : yes ? `The dents back ${who} up.` : `Too close to call.`}</h1>
+  paint(`<div class="stamp ${none ? 'none' : no ? 'no' : yes ? 'yes' : 'tie'}">${none ? 'Doesn’t add up' : no ? 'Story doesn’t fit' : yes ? 'Story fits' : 'Too close to call'}</div><h1>${none ? 'Something doesn’t add up.' : no ? `The dents don’t back ${who} up.` : yes ? `The dents back ${who} up.` : `Neither story wins.`}</h1>
   <p class="big">${none ? 'No crash we tried ends like this. Check the dents and where the cars stopped.' : no ? `“${rival}” fits these dents far better${mine.film ? '. Below is the closest the claim gets.' : '. No crash with that car stopped makes these dents.'}` : yes ? 'No other story comes close.' : `${mine === best ? `${NAME[i]}’s story fits best, but “${rival}” is almost as good.` : `${NAME[i]}’s story fits, but “${rival}” fits slightly better.`} Add any dents you missed or place the cars more exactly to settle it.`} ${none ? '' : `Best fit: red ${word(best.va[1])}, yellow ${word(best.vb[1])}.`}</p>${fit}
-  ${pills('view', [`${NAME[i]}’s story`, 'Best fit'], story ? 0 : 1)}<div class="small"><button id="other">Check ${NAME[1 - i].toLowerCase()}</button><button id="fix">Move the cars</button><button id="again">New crash</button></div><p class="fine">An estimate from ${count.reduce((a, c) => a + c).toLocaleString('en')} simulated crashes. Not proof of fault.</p>`, 5)
+  ${pills('view', [`${NAME[i]}’s story`, 'Best fit'], story ? 0 : 1)}<div class="small"><button id="other">Check ${NAME[1 - i].toLowerCase()}</button><button id="fix">Move the cars</button><button id="again">New crash</button></div><p class="fine">${first ? `Neural network’s first read: ${TELL[(['A', 'B', 'both'] as const).indexOf((['A', 'B', 'both'] as const).reduce((m, k) => first!.p[k] > first!.p[m] ? k : m))]} (${pct(Math.max(first.p.A, first.p.B, first.p.both))}). ` : ''}An estimate from ${count.reduce((a, c) => a + c).toLocaleString('en')} simulated crashes. Not proof of fault.</p>`, 5)
   tap('#view button', k => answer(i, k === 0)); tap('#other', () => answer(1 - i, true)); tap('#fix', place); tap('#again', () => void intro()); if (r.film) play(r.film); else { lay(0); lay(1) } }
 
 /* ---------- fingers ---------- */
@@ -102,4 +110,4 @@ canvas.onpointerup = e => { if (down && !down.moved && (step === 1 || step === 2
 let last = performance.now()
 function tick(now: number) { const dt = Math.min(.05, (now - last) / 1000); last = now; if (reel) roll(dt); render(dt, reel ? 7 : 4, step === 3 || step === 4); requestAnimationFrame(tick) }
 addEventListener('resize', () => { resize(); if (step === 1 || step === 2) close(); else if (step === 3 && ui.querySelector('#lie')) over() })
-resize(); await Promise.all([loadCar(), loadStreet()]); void intro(); $('#load').classList.add('gone'); requestAnimationFrame(tick)
+resize(); await Promise.all([loadCar(), loadStreet(), loadBrain().catch(() => {})]); void intro(); $('#load').classList.add('gone'); requestAnimationFrame(tick)

@@ -4,3 +4,4 @@ assets-src/
 .env*
 *.log
 __pycache__/
+research/brain/data/

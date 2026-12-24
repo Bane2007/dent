@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title id="t">How Dent works</title>
+<desc id="d">Evidence goes to a neural network for an instant first read, then to a physics search that tries thousands of 3D crashes per story, then to a verdict: fits, too close to call, or does not fit.</desc>
+<rect width="1200" height="520" fill="#ffffff"/>
+<text x="40" y="58" font-size="30" font-weight="700" fill="#14161a" >How Dent works</text>
+<text x="40" y="88" font-size="17" font-weight="400" fill="#5b616b" >From bent metal to an answer, inside the browser.</text>
+<rect x="40" y="128" width="250" height="270" rx="12" fill="#fff" stroke="#c9cdd3" stroke-width="1.5"/>
+<text x="62" y="164" font-size="14" font-weight="700" fill="#5b616b" >1</text>
+<text x="62" y="196" font-size="23" font-weight="700" fill="#14161a" >Evidence</text>
+<text x="62" y="222" font-size="15" font-weight="400" fill="#5b616b" >What you tap and drag</text>
+<line x1="62" y1="242" x2="268" y2="242" stroke="#e3e5e9"/>
+<text x="62" y="274" font-size="17" font-weight="400" fill="#3d4148" >Dents on both cars</text>
+<text x="62" y="301" font-size="17" font-weight="400" fill="#3d4148" >Where each car stopped</text>
+<text x="62" y="328" font-size="17" font-weight="400" fill="#3d4148" >On wheels, side or roof</text>
+<text x="62" y="355" font-size="17" font-weight="400" fill="#3d4148" >Road: dry, wet or sandy</text>
+<rect x="330" y="128" width="250" height="270" rx="12" fill="#fff" stroke="#f2a900" stroke-width="2"/>
+<text x="352" y="164" font-size="14" font-weight="700" fill="#5b616b" >2</text>
+<text x="352" y="196" font-size="23" font-weight="700" fill="#14161a" >Neural network</text>
+<text x="352" y="222" font-size="15" font-weight="400" fill="#5b616b" >Instant guess</text>
+<line x1="352" y1="242" x2="558" y2="242" stroke="#e3e5e9"/>
+<text x="352" y="274" font-size="17" font-weight="400" fill="#3d4148" >A small trained model</text>
+<text x="352" y="301" font-size="17" font-weight="400" fill="#3d4148" >gives a first read</text>
+<text x="352" y="328" font-size="17" font-weight="400" fill="#3d4148" >before the search</text>
+<text x="352" y="355" font-size="17" font-weight="400" fill="#3d4148" >has finished.</text>
+<rect x="620" y="128" width="250" height="270" rx="12" fill="#fff" stroke="#d3121c" stroke-width="2"/>
+<text x="642" y="164" font-size="14" font-weight="700" fill="#5b616b" >3</text>
+<text x="642" y="196" font-size="23" font-weight="700" fill="#14161a" >Physics search</text>
+<text x="642" y="222" font-size="15" font-weight="400" fill="#5b616b" >The check</text>
+<line x1="642" y1="242" x2="848" y2="242" stroke="#e3e5e9"/>
+<text x="642" y="274" font-size="17" font-weight="400" fill="#3d4148" >Thousands of 3D crashes</text>
+<text x="642" y="301" font-size="17" font-weight="400" fill="#3d4148" >for each of three stories:</text>
+<text x="642" y="328" font-size="17" font-weight="400" fill="#3d4148" >red stopped, yellow</text>
+<text x="642" y="355" font-size="17" font-weight="400" fill="#3d4148" >stopped, both moving.</text>
+<rect x="910" y="128" width="250" height="270" rx="12" fill="#fff" stroke="#c9cdd3" stroke-width="1.5"/>
+<text x="932" y="164" font-size="14" font-weight="700" fill="#5b616b" >4</text>
+<text x="932" y="196" font-size="23" font-weight="700" fill="#14161a" >Verdict</text>
+<text x="932" y="222" font-size="15" font-weight="400" fill="#5b616b" >From the search</text>
+<line x1="932" y1="242" x2="1138" y2="242" stroke="#e3e5e9"/>
+<rect x="932" y="260" width="6" height="24" rx="3" fill="#14161a"/>
+<text x="950" y="278" font-size="18" font-weight="600" fill="#14161a" >Fits</text>
+<rect x="932" y="296" width="6" height="24" rx="3" fill="#f2a900"/>
+<text x="950" y="314" font-size="18" font-weight="600" fill="#14161a" >Too close to call</text>
+<rect x="932" y="332" width="6" height="24" rx="3" fill="#d3121c"/>
+<text x="950" y="350" font-size="18" font-weight="600" fill="#14161a" >Doesn’t fit</text>
+<text x="932" y="372" font-size="14" font-weight="400" fill="#5b616b" >If no crash fits, it asks you</text>
+<text x="932" y="390" font-size="14" font-weight="400" fill="#5b616b" >to check what you entered.</text>
+<text x="642" y="380" font-size="14" font-weight="600" fill="#d3121c" >Runs in Web Workers</text>
+<path d="M297 263.0H317" stroke="#14161a" stroke-width="2" fill="none"/><path d="M323 263.0l-10 -6v12z" fill="#14161a"/>
+<path d="M587 263.0H607" stroke="#14161a" stroke-width="2" fill="none"/><path d="M613 263.0l-10 -6v12z" fill="#14161a"/>
+<path d="M877 263.0H897" stroke="#14161a" stroke-width="2" fill="none"/><path d="M903 263.0l-10 -6v12z" fill="#14161a"/>
+<path d="M165.0 404V434H745.0V412" stroke="#8a9099" stroke-width="1.5" stroke-dasharray="6 5" fill="none"/><path d="M745.0 404l-6 10h12z" fill="#8a9099"/>
+<text x="455.0" y="456" font-size="15" font-weight="400" fill="#5b616b" text-anchor="middle">The search works from the same evidence, not from the guess.</text>
+<text x="1160" y="488" font-size="15" font-weight="600" fill="#14161a" text-anchor="end">No server. Nothing uploaded.</text>
+</svg>

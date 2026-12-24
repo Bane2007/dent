@@ -13,7 +13,7 @@ Props: two toy cars, a table, a phone with the live link open. Two people (A and
 | 0:52 | Screen: each driver picks "I was stopped". | "Each driver picks their story." |
 | 1:00 | Screen: simulation runs, ghost crashes replay. | "Dent runs thousands of 3D crashes for each story, looking for ones that leave the same dents in the same places." |
 | 1:20 | Screen: result reads "The dents don’t back yellow up." | "One story fits. The other does not." |
-| 1:30 | Screen: a close case reading "The dents alone can’t settle it." | "When it is close, Dent says so. Blaming an honest driver is worse than missing a lie." |
+| 1:30 | Screen: a close case stamped "Too close to call", with a fit bar for each story. | "When it is close, Dent says so. Blaming an honest driver is worse than missing a lie." |
 | 1:45 | Screen: car on its roof result. | "It handles flips, wet or sandy roads, SUVs and vans." |
 | 1:55 | Text cards, one per line. | "1 of 63 honest drivers wrongly rejected. 54 of 153 false stories caught. Tested on crashes it never saw." |
 | 2:10 | Text card. | "Runs in your browser. Nothing uploaded. Not a court, not a judge of fault." |

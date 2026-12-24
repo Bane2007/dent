@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Dent: pitch deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+@page{size:1280px 720px;margin:0}
+:root{--ink:#0e1116;--mute:#5d6673;--line:#e3e6eb;--track:#eef0f3;--red:#e3241b;--amber:#f2a900;--green:#137a45}
+*{box-sizing:border-box;margin:0}body{font:500 20px/1.4 Archivo,system-ui,sans-serif;color:var(--ink);background:#888}
+section{width:1280px;height:720px;position:relative;overflow:hidden;background:#f4f5f7;page-break-after:always;padding:64px 72px}
+h1,h2{font-weight:850;font-stretch:118%;letter-spacing:-.02em;line-height:1}h2{font-size:54px;max-width:16ch}
+.k{font-weight:800;font-stretch:125%;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:18px}
+.p{color:var(--mute);font-size:22px;max-width:34ch;margin-top:20px}
+.logo{position:absolute;left:72px;bottom:44px;display:flex;align-items:center;gap:9px;font-weight:900;font-stretch:125%;font-size:18px;letter-spacing:.03em}
+.logo::before{content:'';width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--red) 50%,var(--amber) 50%);clip-path:polygon(0 0,100% 0,100% 62%,62% 100%,0 100%)}
+.n{position:absolute;right:72px;bottom:44px;font-weight:700;color:#9aa1ab;font-size:15px}
+.phone{width:250px;border-radius:30px;border:7px solid var(--ink);overflow:hidden;box-shadow:0 30px 60px #0b0e1333;background:#000;line-height:0}.phone img{width:100%}
+.say p{display:inline-block;padding:14px 22px;border-radius:24px 24px 24px 6px;font-weight:800;font-size:30px;color:#fff;background:var(--red)}.say p.b{border-radius:24px 24px 6px 24px;background:var(--amber);color:var(--ink)}
+.stamp{display:inline-block;padding:8px 18px 7px;border:4px solid currentColor;border-radius:12px;font-weight:900;font-stretch:125%;font-size:18px;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-3deg)}
+.big{font-weight:850;font-stretch:118%;font-size:96px;letter-spacing:-.03em;line-height:.9}
+/* 1 cover */
+.cover{padding:0;background:#0e1116;color:#fff}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.95}
+.cover .card{position:absolute;left:56px;top:50%;transform:translateY(-50%);width:520px;background:#ffffffee;color:var(--ink);border-radius:30px;padding:40px;box-shadow:0 30px 80px #0006}
+.cover h1{font-size:62px;margin:22px 0 14px}.cover .say p{font-size:22px;padding:10px 16px}.cover .say{display:grid;gap:8px}.cover .say .b{justify-self:end}
+/* grid helpers */
+.two{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center;height:100%}
+.three{display:flex;gap:34px;margin-top:30px;justify-content:center}.three figure{display:grid;gap:14px;justify-items:center}.three figcaption{font-weight:750;font-size:19px}.three figcaption span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;margin-right:8px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}.flow div{background:#fff;border-radius:22px;padding:26px;border:2px solid var(--line);position:relative}.flow b{display:block;font-weight:850;font-stretch:115%;font-size:25px;margin:6px 0 10px}.flow i{font-style:normal;font-weight:800;color:var(--mute);font-size:15px}.flow p{color:var(--mute);font-size:18px}
+.flow .ai{border-color:var(--amber)}.flow .ph{border-color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}.stats div{background:#fff;border-radius:22px;padding:28px;border:2px solid var(--line)}.stats b{display:block;white-space:nowrap;font-weight:850;font-stretch:112%;font-size:44px;letter-spacing:-.02em;line-height:1}.stats p{color:var(--mute);font-size:18px;margin-top:12px}
+.fine{position:absolute;left:72px;right:72px;bottom:84px;color:#8a929e;font-size:14px}
+ul.rules{list-style:none;padding:0;display:grid;gap:18px;margin-top:34px;max-width:700px}ul.rules li{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start;font-size:22px}ul.rules li::before{content:'';width:30px;height:30px;border-radius:9px;background:var(--ink);margin-top:2px}ul.rules b{font-weight:800}
+.team{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}.team span{padding:12px 20px;border-radius:99px;background:#fff;border:2px solid var(--line);font-weight:750}
+</style></head><body>
+
+<section class="cover"><img src="../shots/d-0intro.png" alt="">
+<div class="card"><div class="say"><p>I was stopped.</p><p class="b">No, I was stopped.</p></div><h1>The dents know who’s right.</h1><p style="color:var(--mute);font-size:20px">Tap the damage. Put the cars where they stopped. Dent replays thousands of 3D crashes to see which story the metal backs.</p></div></section>
+
+<section><div class="two"><div><div class="k">The problem</div><h2>Every small crash ends in the same argument.</h2><p class="p">No camera, no witness. Both drivers say they were stopped. What is left is bent metal and where the cars ended up, and today people read that by eye.</p></div>
+<div class="say" style="display:grid;gap:14px;width:420px"><p>I was stopped.</p><p class="b" style="justify-self:end">No, I was stopped.</p><p style="background:var(--ink)">So who pays?</p></div></div><div class="logo">DENT</div><div class="n">2</div></section>
+
+<section><div class="k">What it does</div><h2 style="max-width:none">Three steps on a phone at the roadside.</h2>
+<div class="three"><figure><div class="phone"><img src="../shots/m-1dent.png" alt=""></div><figcaption><span>1</span>Tap the dents</figcaption></figure><figure><div class="phone"><img src="../shots/m-3place.png" alt=""></div><figcaption><span>2</span>Put the cars where they stopped</figcaption></figure><figure><div class="phone"><img src="../shots/m-5verdict.png" alt=""></div><figcaption><span>3</span>See which story fits</figcaption></figure></div><div class="n">3</div></section>
+
+<section><div class="k">How it works</div><h2 style="max-width:none">A neural network reads it. Physics checks it.</h2>
+<div class="flow"><div><i>1</i><b>Evidence</b><p>Dents on both cars, where each stopped, on its wheels, side or roof, and the road.</p></div><div class="ai"><i>2</i><b>Neural network</b><p>Trained on simulated crashes. Gives an instant first read of each story.</p></div><div class="ph"><i>3</i><b>Physics search</b><p>Thousands of 3D crashes per story, searched over 21 unknowns, in Web Workers.</p></div><div><i>4</i><b>Verdict</b><p>Fits, too close to call, or doesn’t fit, with how well each story fits.</p></div></div>
+<p class="p" style="max-width:none;margin-top:34px">Runs in the browser. No server, no key, nothing uploaded.</p><div class="logo">DENT</div><div class="n">4</div></section>
+
+<section><div class="k">How we tested it</div><h2 style="max-width:none">Built to not blame honest drivers.</h2>
+<div class="stats" style="grid-template-columns:repeat(4,1fr)"><div><b>76%</b><p>of held-out simulated crashes where the neural network names who was stopped (chance is 33%). 89% when it is confident.</p></div><div><b>1 of 63</b><p>honest “I was stopped” claims wrongly rejected, on 108 new simulated crashes never used for tuning</p></div><div><b>54 of 153</b><p>false claims caught on the same set. Close calls are reported as too close to call.</p></div><div><b>2 of 3</b><p>real staged crashes (RICSAC, US DOT, 1978) where the true story fit best. The third came a close second.</p></div></div>
+<p class="fine">The simulated crashes were made and judged by the same physics, so real crashes will be harder. RICSAC positions were read by eye from published figures. Full method in the repo.</p><div class="logo">DENT</div><div class="n">5</div></section>
+
+<section><div class="k">Responsible by design</div><h2 style="max-width:none">Honest about what it knows.</h2>
+<ul class="rules"><li><span><b>It only says a story doesn’t fit when the gap is large.</b> Anything closer is “too close to call”.</span></li><li><span><b>Speeds are shown as words, not numbers,</b> because they are rough.</span></li><li><span><b>Everything runs on the phone.</b> No crash data leaves the device.</span></li><li><span><b>It does not decide fault</b> and is not evidence for a court.</span></li></ul>
+<div style="position:absolute;right:80px;top:250px;display:grid;gap:26px;justify-items:end"><span class="stamp" style="color:var(--green)">Story fits</span><span class="stamp" style="color:#3d5a80">Too close to call</span><span class="stamp">Story doesn’t fit</span></div><div class="logo">DENT</div><div class="n">6</div></section>
+
+<section><div class="k">Next</div><h2 style="max-width:none">From a parking lot to an insurer’s desk.</h2>
+<p class="p" style="max-width:52ch">Walls, poles and slopes. Dents from a photo. Testing on real crash data with people who reconstruct crashes for a living.</p>
+<div class="k" style="margin-top:46px">Team</div><div class="team"><span>Sumedh</span><span>Aaron</span><span>Evan</span><span>Sunaina</span><span>Tanvi</span></div><div class="logo">DENT</div><div class="n">7</div></section>
+</body></html>
