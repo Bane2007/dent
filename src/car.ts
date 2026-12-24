@@ -40,13 +40,13 @@ export async function loadCar() {
 
 const shared: Record<string, T.Material> = {
   trim: new T.MeshStandardMaterial({ color: '#17191c', roughness: .55, metalness: .1 }),
-  chrome: new T.MeshStandardMaterial({ color: '#aab0b7', roughness: .28, metalness: .9 }),
-  glass: new T.MeshPhysicalMaterial({ color: '#06090c', roughness: .02, metalness: .2, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.4 }),
+  chrome: new T.MeshStandardMaterial({ color: '#9da3a9', roughness: .45, metalness: .7 }),
+  glass: new T.MeshPhysicalMaterial({ color: '#0b0f13', roughness: .12, metalness: .1, clearcoat: .6, clearcoatRoughness: .08, envMapIntensity: 1.1 }),
   tyre: new T.MeshStandardMaterial({ color: '#26272a', roughness: .86 }),
-  rim: new T.MeshPhysicalMaterial({ color: '#b8bdc2', roughness: .3, metalness: .85, clearcoat: .5, clearcoatRoughness: .15, envMapIntensity: .9 }),
+  rim: new T.MeshPhysicalMaterial({ color: '#a9aeb3', roughness: .42, metalness: .7, clearcoat: .2, clearcoatRoughness: .3, envMapIntensity: .7 }),
   plate: new T.MeshStandardMaterial({ color: '#eceae2', roughness: .45 }),
-  head: new T.MeshPhysicalMaterial({ color: '#d9dde0', emissive: '#fff6e6', emissiveIntensity: .3, roughness: .08, metalness: .85, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 1.6 }),
-  brake: new T.MeshPhysicalMaterial({ color: '#7a0710', emissive: '#ff1c22', emissiveIntensity: .25, roughness: .05, metalness: .3, clearcoat: 1, clearcoatRoughness: 0 }) }
+  head: new T.MeshPhysicalMaterial({ color: '#d9dde0', emissive: '#fff6e6', emissiveIntensity: .2, roughness: .2, metalness: .5, clearcoat: .6, clearcoatRoughness: .1, envMapIntensity: .9 }),
+  brake: new T.MeshPhysicalMaterial({ color: '#7a0710', emissive: '#ff1c22', emissiveIntensity: .2, roughness: .2, metalness: .1, clearcoat: .5, clearcoatRoughness: .1 }) }
 for (const m of Object.values(shared)) m.side = T.DoubleSide
 // Soft contact shadow under the car (the sun's shadow alone leaves the tyres floating).
 const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!, r = g.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.62)'); r.addColorStop(.55, 'rgba(0,0,0,.38)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128)
@@ -57,7 +57,7 @@ export class CarMesh extends T.Group {
   private skins: { m: T.Mesh; o: Float32Array; n: Float32Array }[] = []; lamp: T.SpotLight
   constructor(public L: number, public W: number, public H: number, color: string, style = 0) { super()
     const M = models[style] ?? models[0], sx = L / M.L, sy = H / M.H, sz = W / M.W, sw = (sx + sy) / 2
-    const paint = new T.MeshPhysicalMaterial({ color, roughness: .34, metalness: .45, clearcoat: 1, clearcoatRoughness: .03, side: T.DoubleSide, envMapIntensity: 1.1 })
+    const paint = new T.MeshPhysicalMaterial({ color, roughness: .5, metalness: .15, clearcoat: .35, clearcoatRoughness: .25, side: T.DoubleSide, envMapIntensity: .65 })
     for (const { kind, geo } of M.parts) { const g = geo.clone(), p = g.attributes.position, round = kind === 'tyre' || kind === 'rim'
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i)
         if (round) { const h = M.hubs[(x > 0 ? 0 : 2) + (z > 0 ? 0 : 1)], r = h.y * sw; p.setXYZ(i, h.x * sx + (x - h.x) * sw, r + (y - h.y) * sw, h.z * sz + (z - h.z) * Math.min(sw, sz)) } else p.setXYZ(i, x * sx, y * sy, z * sz) }

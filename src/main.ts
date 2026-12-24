@@ -28,7 +28,7 @@ const box = (c: string, glow: number) => { const g = new T.Group(), m = new T.Me
 const outline = PAINT.map(c => box(c, 2.2)), ghosts = [0, 1, 2].map(() => PAINT.map(c => box(c, 1.3)))
 const flat = (g: T.Group, s: Spec, p: { x: number; y: number; h: number }, pad = .35, t = .07) => { const L = s.L + pad, W = s.W + pad; g.position.set(p.x, 0, -p.y); g.rotation.y = p.h; g.children.forEach((c, k) => { c.scale.set(k < 2 ? L : t, 1, k < 2 ? t : W); c.position.set(k < 2 ? 0 : (k === 2 ? 1 : -1) * L / 2, .03, k < 2 ? (k ? 1 : -1) * W / 2 : 0) }) }
 const trail = [0, 1].map(() => { const m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false })); m.frustumCulled = false; world.add(m); return m })
-const bits = new T.InstancedMesh(new T.TetrahedronGeometry(.045), new T.MeshStandardMaterial({ color: '#dff3ff', emissive: '#9fd0ff', emissiveIntensity: .35, roughness: .1 }), 90); bits.frustumCulled = false; world.add(bits)
+const bits = new T.InstancedMesh(new T.TetrahedronGeometry(.045), new T.MeshStandardMaterial({ color: '#c9d2d8', roughness: .35, metalness: .2 }), 90); bits.frustumCulled = false; world.add(bits)
 const fly = Array.from({ length: 90 }, () => ({ a: Math.random() * 6.3, v: 1 + Math.random() ** 2 * 7, u: 1 + Math.random() * 4, s: .4 + Math.random() * 1.3 }))
 
 const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0)
@@ -42,7 +42,13 @@ const pills = (id: string, names: string[], on: number) => `<div class="pills" i
 /* ---------- film ---------- */
 const turnBy = new T.Quaternion(), body = new T.Quaternion(); let map = { c: 1, s: 0, x: 0, y: 0, ox: 0, oy: 0 }
 const put = (x: number, y: number) => ({ x: map.ox + map.c * (x - map.x) - map.s * (y - map.y), y: map.oy + map.s * (x - map.x) + map.c * (y - map.y) })
-function play(f: Film) { reel = f; clock = .1; banged = false; const t = E.restA.h - f.rest[0].h; map = { c: Math.cos(t), s: Math.sin(t), x: f.rest[0].x, y: f.rest[0].y, ox: E.restA.x, oy: E.restA.y }; turnBy.setFromAxisAngle(Y, t)   // lay the film over the scene the drivers set up
+// Only the cars' places relative to each other are evidence, so turn and slide the whole crash until the car that
+// came in fastest drives along a road and the hit lands in the junction. Running it again changes nothing.
+function onRoad(f: Film) { const t = E.restA.h - f.rest[0].h, c = Math.cos(t), s = Math.sin(t), P = (x: number, y: number) => ({ x: E.restA.x + c * (x - f.rest[0].x) - s * (y - f.rest[0].y), y: E.restA.y + s * (x - f.rest[0].x) + c * (y - f.rest[0].y) })
+  const go = (k: number) => { const a = f.frames[0][k], b = f.frames[f.hitFrame][k]; return Math.hypot(b[0] - a[0], b[1] - a[1]) }, k = go(0) > go(1) ? 0 : 1
+  const a = P(f.frames[0][k][0], f.frames[0][k][1]), b = P(f.frames[f.hitFrame][k][0], f.frames[f.hitFrame][k][1]), d = Math.atan2(b.y - a.y, b.x - a.x), q = Math.round(d / (Math.PI / 2)) * Math.PI / 2 - d, H = P(...f.hitAt), cq = Math.cos(q), sq = Math.sin(q)
+  for (const r of [E.restA, E.restB]) { const x = r.x - H.x, y = r.y - H.y; r.x = cq * x - sq * y; r.y = sq * x + cq * y; r.h += q } }
+function play(f: Film) { onRoad(f); reel = f; clock = .1; banged = false; const t = E.restA.h - f.rest[0].h; map = { c: Math.cos(t), s: Math.sin(t), x: f.rest[0].x, y: f.rest[0].y, ox: E.restA.x, oy: E.restA.y }; turnBy.setFromAxisAngle(Y, t)   // lay the film over the scene the drivers set up
   trail.forEach((m, k) => { const v: number[] = [], ix: number[] = [], s = spec(k); f.frames.slice(f.hitFrame).forEach((fr, i) => { const [px, py, , w, qx, qy, z] = fr[k], h = Math.atan2(2 * (qx * qy + w * z), 1 - 2 * (qy * qy + z * z)) + t, up = 1 - 2 * (qx * qx + qy * qy) > .7 ? .012 : -1, p = put(px, py); for (const o of [1, -1]) for (const e of [-.09, .09]) { const a = -.29 * s.L, b = o * .4 * s.W + e; v.push(p.x + Math.cos(h) * a - Math.sin(h) * b, up, -(p.y + Math.sin(h) * a + Math.cos(h) * b)) } if (i) for (const o of [0, 2]) { const b = 4 * i + o; ix.push(b - 4, b - 3, b, b, b - 3, b + 1) } }); m.geometry.dispose(); m.geometry = new T.BufferGeometry(); m.geometry.setAttribute('position', new T.Float32BufferAttribute(v, 3)); m.geometry.setIndex(ix) })
   outline.forEach((g, i) => flat(g, spec(i), rest(i))); cars.forEach(c => c.dents([])); aim(true) }
 function aim(snap = false) { const f = reel!, i = Math.min(f.frames.length - 1, Math.floor(clock * 60)), F = f.frames[i], a = put(F[0][0], F[0][1]), b = put(F[1][0], F[1][1]), g = Math.min(34, Math.hypot(a.x - b.x, a.y - b.y)); shoot((a.x + b.x) / 2, -(a.y + b.y) / 2, Math.max(tall() ? 5.6 : 7.5, g + (tall() ? 4.4 : 5.2)), focus + clock * .1, .3 + Math.min(.35, g * .02), snap); return i }
