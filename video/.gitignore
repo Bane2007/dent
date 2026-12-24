@@ -1,0 +1,7 @@
+renders/
+node_modules/
+.hyperframes/
+assets/music/_cand/
+*.log
+assets/app/*.mp4
+.media/

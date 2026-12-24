@@ -1,0 +1,58 @@
+<template>
+  <style>
+    @font-face { font-family: 'ArchivoV'; src: url('assets/fonts/archivo-wdth.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+    #root { position: absolute; inset: 0; background: #0e1116; overflow: hidden; font-family: 'ArchivoV', sans-serif; }
+    #co-stage { position: absolute; inset: 0; }
+    .co-bub { position: absolute; padding: 40px 64px 44px; font-weight: 850; font-stretch: 112%; font-size: 112px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+    #co-a { left: 120px; top: 230px; background: #e3241b; color: #fff; border-radius: 64px 64px 64px 18px; transform-origin: 10% 100%; }
+    #co-b { right: 110px; top: 480px; background: #f2a900; color: #0e1116; border-radius: 64px 64px 18px 64px; transform-origin: 90% 100%; }
+    #co-b i { font-style: italic; }
+    .co-who { position: absolute; font-weight: 750; font-stretch: 110%; font-size: 52px; letter-spacing: .02em; color: #8a929e; }
+    #co-wa { left: 128px; top: 150px; }
+    #co-wb { right: 118px; top: 742px; }
+    #co-line { position: absolute; left: 120px; top: 880px; font-weight: 900; font-stretch: 120%; font-size: 62px; color: #fff; letter-spacing: -0.005em; white-space: nowrap; }
+    #co-line span { display: inline-block; margin-right: 26px; }
+    #co-line .dim { color: #8a929e; }
+    #co-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+    .co-half { position: absolute; top: -10%; height: 120%; width: 75%; }
+    #co-red { left: -5%; background: #e3241b; clip-path: polygon(0 0, 100% 0, 66% 100%, 0 100%); }
+    #co-amb { right: -5%; background: #f2a900; clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%); }
+  </style>
+  <div id="root" data-composition-id="cold" data-width="1920" data-height="1080">
+    <div id="co-stage" class="clip" data-start="0" data-duration="7" data-layout-allow-overflow>
+      <div id="co-wa" class="co-who">Red car</div>
+      <div id="co-a" class="co-bub">I was stopped.</div>
+      <div id="co-wb" class="co-who">Yellow car</div>
+      <div id="co-b" class="co-bub">No, <i>I</i> was stopped.</div>
+      <div id="co-line"><span>No camera.</span><span>No witness.</span><span class="dim">Just the dents.</span></div>
+    </div>
+    <div id="co-flash" data-layout-allow-occlusion class="clip" data-start="0" data-duration="7"></div>
+    <div id="co-red" data-layout-allow-occlusion class="co-half clip" data-start="0" data-duration="7"></div>
+    <div id="co-amb" data-layout-allow-occlusion class="co-half clip" data-start="0" data-duration="7"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // A: already speaking on frame 0 (thumbnail), settles from a slight overscale
+    tl.fromTo("#co-a", { scale: 1.07, rotation: -2 }, { scale: 1, rotation: 0, duration: 0.35, ease: "expo.out" }, 0);
+    tl.fromTo("#co-wa", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.15);
+    // B drives in from the right like a car, accelerating into the hit
+    tl.fromTo("#co-b", { x: 1500, scaleX: 1.08 }, { x: 0, duration: 0.3, ease: "power3.in" }, 1.55);
+    tl.to("#co-b", { scaleX: 0.9, scaleY: 1.06, duration: 0.06, ease: "power2.out" }, 1.85);
+    tl.to("#co-b", { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1, 0.45)" }, 1.91);
+    tl.fromTo("#co-wb", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 2.0);
+    // the impact shoves A
+    tl.to("#co-a", { x: -36, y: -14, rotation: -4, duration: 0.08, ease: "power2.out" }, 1.85);
+    tl.to("#co-a", { x: 0, y: 0, rotation: -1.5, duration: 0.7, ease: "elastic.out(1, 0.5)" }, 1.93);
+    tl.fromTo("#co-flash", { opacity: 0 }, { opacity: 0.7, duration: 0.03 }, 1.85);
+    tl.to("#co-flash", { opacity: 0, duration: 0.16, ease: "power2.out" }, 1.88);
+    // camera shake, 5 frames, deterministic
+    [[14, -8], [-11, 9], [8, -5], [-4, 3], [0, 0]].forEach(([x, y], i) => tl.set("#co-stage", { x, y }, 1.85 + i * 0.034));
+    // the line, word by word
+    tl.fromTo("#co-line span", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power2.out", stagger: 0.55 }, 3.2);
+    // two halves of the logo collide and wipe the night away
+    tl.fromTo("#co-red", { xPercent: -110 }, { xPercent: 0, duration: 0.34, ease: "power3.in" }, 6.2);
+    tl.fromTo("#co-amb", { xPercent: 110 }, { xPercent: 0, duration: 0.34, ease: "power3.in" }, 6.2);
+    [[12, 0], [-9, 0], [5, 0], [0, 0]].forEach(([x], i) => tl.set(["#co-red", "#co-amb"], { y: x }, 6.54 + i * 0.034));
+    window.__timelines["cold"] = tl;
+  </script>
+</template>

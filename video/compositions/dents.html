@@ -1,0 +1,57 @@
+<template>
+  <style>
+    @font-face { font-family: 'ArchivoV'; src: url('assets/fonts/archivo-wdth.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+    #root { position: absolute; inset: 0; background: #4b5058; overflow: hidden; font-family: 'ArchivoV', sans-serif; }
+    #dn-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #dn-cam video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    .step { position: absolute; left: 96px; top: 80px; display: flex; align-items: center; gap: 26px; padding: 20px 44px 22px 22px; border-radius: 999px; background: #0e1116; color: #fff; font-weight: 850; font-stretch: 115%; font-size: 64px; line-height: 1; box-shadow: 0 2px 4px #0b0e1324, 0 24px 60px #0b0e1340; transform-origin: 0 50%; }
+    .step b { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: #fff; color: #0e1116; font-size: 60px; }
+    .dn-half { position: absolute; top: -10%; height: 120%; width: 75%; }
+    #dn-red { left: -5%; background: #e3241b; clip-path: polygon(0 0, 100% 0, 66% 100%, 0 100%); }
+    #dn-amb { right: -5%; background: #f2a900; clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%); }
+  </style>
+  <div id="root" data-composition-id="dents" data-width="1920" data-height="1080">
+    <div id="dn-cam" data-layout-allow-overflow>
+      <video id="dn-v1" class="clip" src="assets/app/wide.mp4" muted playsinline data-hf-media-start-basis="local" data-start="0" data-duration="7.6" data-media-start="7.74"></video>
+      <video id="dn-v2" class="clip" src="assets/app/wide.mp4" muted playsinline data-hf-media-start-basis="local" data-start="7.6" data-duration="4.4" data-media-start="16.44"></video>
+    </div>
+    <div id="dn-step" class="step clip" data-start="5.6" data-duration="6.4"><b>1</b>Dents</div>
+    <div id="dn-red" data-layout-allow-occlusion class="dn-half clip" data-start="0" data-duration="0.7"></div>
+    <div id="dn-amb" data-layout-allow-occlusion class="dn-half clip" data-start="0" data-duration="0.7"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = 1920, H = 1080;
+    // zoom so the point (px,py) of the recording sits near (tx,ty) on screen, never showing an edge
+    const cam = (s, px, py, tx, ty) => {
+      const cl = (v, lo) => Math.min(0, Math.max(lo, v));
+      return { scale: s, x: cl(tx - px * s, -(s - 1) * W), y: cl(ty - py * s, -(s - 1) * H) };
+    };
+    const RED = [0.8122 * W, 0.3198 * H], YEL = [0.7557 * W, 0.3166 * H];
+    // iris out of the logo's split square onto the red car
+    tl.fromTo("#dn-red", { xPercent: 0 }, { xPercent: -115, duration: 0.55, ease: "expo.inOut" }, 0.02);
+    tl.fromTo("#dn-amb", { xPercent: 0 }, { xPercent: 115, duration: 0.55, ease: "expo.inOut" }, 0.02);
+    // slow push-in on the red car while the finger comes in
+    tl.fromTo("#dn-cam", cam(1.6, ...RED, 1240, 520), { ...cam(1.78, ...RED, 1200, 540), duration: 2.7, ease: "power1.inOut" }, 0);
+    // tap 1 at 2.77, tap 2 at 4.82: a small kick on each hit
+    [2.79, 4.8].forEach((t, k) => {
+      const base = cam(1.78 + k * 0.04, ...RED, 1200, 540);
+      tl.to("#dn-cam", { ...cam(1.86 + k * 0.04, ...RED, 1200, 540), duration: 0.06, ease: "power2.out" }, t);
+      tl.to("#dn-cam", { ...base, duration: 0.45, ease: "expo.out" }, t + 0.06);
+    });
+    // pull back to the whole screen: the panel says what happened
+    tl.to("#dn-cam", { ...cam(1, 0, 0, 0, 0), duration: 0.7, ease: "power2.inOut" }, 5.35);
+    tl.fromTo("#dn-step", { scaleX: 0.25, opacity: 0, filter: "blur(12px)" }, { scaleX: 1, opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "power3.out" }, 5.6);
+    // cut on the "Next car" tap into the yellow car, arriving slightly large
+    tl.set("#dn-cam", cam(1.12, 0, 0, 0, 0), 7.6);
+    tl.to("#dn-cam", { ...cam(1, 0, 0, 0, 0), duration: 0.45, ease: "expo.out" }, 7.6);
+    tl.to("#dn-cam", { ...cam(1.7, ...YEL, 1180, 540), duration: 0.6, ease: "power2.inOut" }, 8.15);
+    tl.to("#dn-cam", { ...cam(1.78, ...YEL, 1180, 540), duration: 0.06, ease: "power2.out" }, 9.05);
+    tl.to("#dn-cam", { ...cam(1.7, ...YEL, 1180, 540), duration: 0.45, ease: "expo.out" }, 9.11);
+    tl.to("#dn-cam", { ...cam(1, 0, 0, 0, 0), duration: 0.6, ease: "power2.inOut" }, 10.1);
+    tl.to("#dn-step", { opacity: 0, filter: "blur(10px)", duration: 0.15, ease: "power2.in" }, 11.7);
+    // whip out on the "Done" tap
+    tl.to("#dn-cam", { scale: 1.2, x: -380, y: -108, filter: "blur(14px)", duration: 0.2, ease: "power3.in" }, 11.66);
+    window.__timelines["dents"] = tl;
+  </script>
+</template>

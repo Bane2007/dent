@@ -1,0 +1,42 @@
+<template>
+  <style>
+    @font-face { font-family: 'ArchivoV'; src: url('assets/fonts/archivo-wdth.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+    #root { position: absolute; inset: 0; background: #4b5058; overflow: hidden; font-family: 'ArchivoV', sans-serif; }
+    #st-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #st-cam video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    .step { position: absolute; right: 96px; top: 80px; display: flex; align-items: center; gap: 26px; padding: 20px 44px 22px 22px; border-radius: 999px; background: #0e1116; color: #fff; font-weight: 850; font-stretch: 115%; font-size: 64px; line-height: 1; box-shadow: 0 2px 4px #0b0e1324, 0 24px 60px #0b0e1340; transform-origin: 100% 50%; }
+    .step b { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: #fff; color: #0e1116; font-size: 60px; }
+  </style>
+  <div id="root" data-composition-id="stops" data-width="1920" data-height="1080">
+    <div id="st-cam" data-layout-allow-overflow>
+      <video id="st-v1" class="clip" src="assets/app/wide.mp4" muted playsinline data-start="0" data-duration="8.4" data-media-start="21.15"></video>
+    </div>
+    <div id="st-step" class="step clip" data-start="0.35" data-duration="8.0"><b>2</b>Stops</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = 1920, H = 1080;
+    const cam = (s, px, py, tx, ty) => {
+      const cl = (v, lo) => Math.min(0, Math.max(lo, v));
+      return { scale: s, x: cl(tx - px * s, -(s - 1) * W), y: cl(ty - py * s, -(s - 1) * H) };
+    };
+    const PICK = [0.494 * W, 0.434 * H], CAR = [0.716 * W, 0.502 * H];
+    // whip in, arriving blurred and sharpening
+    tl.fromTo("#st-cam", { ...cam(1.2, 0, 0, 0, 0), x: 0, filter: "blur(14px)" }, { ...cam(1.08, W / 2, H / 2, W / 2, H / 2), filter: "blur(0px)", duration: 0.3, ease: "expo.out" }, 0);
+    tl.fromTo("#st-step", { scaleX: 0.25, opacity: 0, filter: "blur(12px)" }, { scaleX: 1, opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "power3.out" }, 0.35);
+    // lean into the picture grid while the six pictures fill in
+    tl.to("#st-cam", { ...cam(1.28, W / 2, H * 0.52, W / 2, H * 0.55), duration: 0.8, ease: "power2.inOut" }, 0.6);
+    // the tap picks one; the camera dives into it
+    tl.to("#st-cam", { ...cam(1.36, ...PICK, PICK[0], PICK[1]), duration: 0.5, ease: "power2.inOut" }, 2.25);
+    tl.to("#st-cam", { ...cam(2.6, ...PICK, W / 2, H / 2), duration: 0.55, ease: "power3.in" }, 3.9);
+    // the placing screen lands slightly large and settles
+    tl.set("#st-cam", cam(1.15, W / 2, H / 2, W / 2, H / 2), 4.47);
+    tl.to("#st-cam", { ...cam(1, 0, 0, 0, 0), duration: 0.5, ease: "expo.out" }, 4.47);
+    // punch in on the drag
+    tl.to("#st-cam", { ...cam(1.5, ...CAR, 1150, 560), duration: 0.5, ease: "power2.inOut" }, 5.05);
+    tl.to("#st-cam", { ...cam(1, 0, 0, 0, 0), duration: 0.6, ease: "power2.inOut" }, 7.0);
+    tl.to("#st-step", { opacity: 0, filter: "blur(10px)", duration: 0.15, ease: "power2.in" }, 8.2);
+    tl.to("#st-cam", { scale: 1.2, x: -380, y: -108, filter: "blur(14px)", duration: 0.2, ease: "power3.in" }, 8.2);
+    window.__timelines["stops"] = tl;
+  </script>
+</template>

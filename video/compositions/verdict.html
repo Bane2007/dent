@@ -1,0 +1,50 @@
+<template>
+  <style>
+    @font-face { font-family: 'ArchivoV'; src: url('assets/fonts/archivo-wdth.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+    #root { position: absolute; inset: 0; background: #4b5058; overflow: hidden; font-family: 'ArchivoV', sans-serif; }
+    #vd-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #vd-cam video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    .step { position: absolute; right: 96px; top: 80px; display: flex; align-items: center; gap: 26px; padding: 20px 44px 22px 22px; border-radius: 999px; background: #0e1116; color: #fff; font-weight: 850; font-stretch: 115%; font-size: 64px; line-height: 1; box-shadow: 0 2px 4px #0b0e1324, 0 24px 60px #0b0e1340; transform-origin: 100% 50%; }
+    .step b { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: #fff; color: #0e1116; font-size: 60px; }
+    #vd-stampwrap { position: absolute; left: 1150px; top: 470px; width: 0; height: 0; }
+    #vd-stamp { position: absolute; left: 0; top: 0; padding: 34px 60px 38px; line-height: 1; border: 12px solid #0e1116; border-radius: 30px; color: #0e1116; background: rgba(255,255,255,.94); font-weight: 900; font-stretch: 125%; font-size: 80px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 24px 60px #0b0e1333; }
+  </style>
+  <div id="root" data-composition-id="verdict" data-width="1920" data-height="1080">
+    <div id="vd-cam" data-layout-allow-overflow>
+      <video id="vd-v1" class="clip" src="assets/app/wide.mp4" muted playsinline data-start="0" data-duration="12" data-media-start="41.6"></video>
+      <div id="vd-hide" style="position:absolute;left:64px;top:292px;width:416px;height:104px;border-radius:12px;background:#f6f6f6"></div>
+    </div>
+    <div id="vd-step" class="step clip" data-start="0" data-duration="11.9"><b>4</b>Verdict</div>
+    <div id="vd-stampwrap" class="clip" data-start="0.2" data-duration="2.1" data-layout-allow-overflow>
+      <div id="vd-stamp">Story doesn’t fit</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = 1920, H = 1080;
+    const cam = (s, px, py, tx, ty) => {
+      const cl = (v, lo) => Math.min(0, Math.max(lo, v));
+      return { scale: s, x: cl(tx - px * s, -(s - 1) * W), y: cl(ty - py * s, -(s - 1) * H) };
+    };
+    // the phone's tap carries into the full verdict screen
+    tl.fromTo("#vd-cam", cam(1.14, W / 2, H / 2, W / 2, H / 2), { ...cam(1, 0, 0, 0, 0), duration: 0.5, ease: "expo.out" }, 0);
+    tl.fromTo("#vd-step", { scaleX: 0.25, opacity: 0, filter: "blur(12px)" }, { scaleX: 1, opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "power3.out" }, 0.05);
+    // the stamp lands big, with a thud, then flies home into the app's own stamp
+    tl.fromTo("#vd-stamp", { xPercent: -50, yPercent: -50, scale: 1.7, rotation: -3, opacity: 0 }, { xPercent: -50, yPercent: -50, scale: 1, rotation: -3, opacity: 1, duration: 0.22, ease: "expo.out" }, 0.2);
+    [[12, -7], [-9, 8], [6, -4], [0, 0]].forEach(([x, y], i) => tl.set("#root", { x: x * 0.6, y: y * 0.6 }, 0.38 + i * 0.034));
+    tl.to("#vd-stampwrap", { x: 272 - 1150, y: 345 - 470, scale: 0.29, duration: 0.5, ease: "power3.inOut" }, 1.6);
+    tl.to("#vd-stamp", { opacity: 0, duration: 0.12, ease: "power1.in" }, 2.0);
+    // the app's own stamp stays masked until the big one has landed on it: one stamp on screen at a time
+    tl.fromTo("#vd-hide", { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power1.in" }, 2.0);
+    // read the headline: "The dents don't back red up."
+    tl.to("#vd-cam", { ...cam(1.95, 330, 450, 760, 480), duration: 0.6, ease: "power2.inOut" }, 2.15);
+    // the finger opens "Why?": the three fit bars
+    tl.to("#vd-cam", { ...cam(1.85, 330, 560, 760, 540), duration: 0.5, ease: "power2.inOut" }, 4.35);
+    // travel to the crash replay on the street, tight on the hit
+    tl.to("#vd-cam", { ...cam(1.75, 1600, 680, 1150, 600), duration: 0.8, ease: "power2.inOut" }, 6.6);
+    tl.to("#vd-cam", { ...cam(1.9, 1600, 680, 1150, 600), duration: 0.07, ease: "power2.out" }, 8.0);
+    tl.to("#vd-cam", { ...cam(1.75, 1600, 680, 1150, 600), duration: 0.6, ease: "expo.out" }, 8.07);
+    tl.to("#vd-step", { opacity: 0, filter: "blur(10px)", duration: 0.15, ease: "power2.in" }, 11.7);
+    window.__timelines["verdict"] = tl;
+  </script>
+</template>

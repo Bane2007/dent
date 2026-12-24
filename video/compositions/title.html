@@ -1,0 +1,56 @@
+<template>
+  <style>
+    @font-face { font-family: 'ArchivoV'; src: url('assets/fonts/archivo-wdth.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+    #root { position: absolute; inset: 0; background: #fff; overflow: hidden; font-family: 'ArchivoV', sans-serif; color: #0e1116; }
+    .ti-line { position: absolute; left: 150px; top: 380px; font-weight: 900; font-stretch: 125%; font-size: 210px; line-height: 1; letter-spacing: -0.015em; white-space: nowrap; }
+    .ti-line span { display: inline-block; margin-right: 0.22em; }
+    #ti-3 { font-size: 142px; top: 418px; }
+    #ti-3 .ch { display: inline-block; margin: 0; }
+    #ti-dents { display: inline-block; }
+    #ti-mark { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+    #ti-sq { position: absolute; left: -540px; top: -130px; width: 260px; height: 260px; border-radius: 64px; background: linear-gradient(135deg, #e3241b 50%, #f2a900 50%); clip-path: polygon(0 0, 100% 0, 100% 62%, 62% 100%, 0 100%); }
+    #ti-word { position: absolute; left: -230px; top: -150px; font-weight: 900; font-stretch: 125%; font-size: 300px; line-height: 1; letter-spacing: 0.02em; }
+    .ti-half { position: absolute; top: -10%; height: 120%; width: 75%; }
+    #ti-red { left: -5%; background: #e3241b; clip-path: polygon(0 0, 100% 0, 66% 100%, 0 100%); }
+    #ti-amb { right: -5%; background: #f2a900; clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%); }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1920" data-height="1080">
+    <div id="ti-1" class="ti-line clip" data-start="0" data-duration="1.6"><span>Two</span><span>cars.</span></div>
+    <div id="ti-2" class="ti-line clip" data-start="1.5" data-duration="1.45"><span>Two</span><span>stories.</span></div>
+    <div id="ti-3" class="ti-line clip" data-start="2.85" data-duration="1.75"><span>One</span><span>set</span><span>of</span><span id="ti-dents"><b class="ch">d</b><b class="ch">e</b><b class="ch">n</b><b class="ch">t</b><b class="ch">s</b><b class="ch">.</b></span></div>
+    <div id="ti-mark" class="clip" data-start="4.45" data-duration="1.55" data-layout-allow-overflow>
+      <div id="ti-sq"></div>
+      <div id="ti-word">DENT</div>
+    </div>
+    <div id="ti-red" data-layout-allow-occlusion class="ti-half clip" data-start="0" data-duration="0.8"></div>
+    <div id="ti-amb" data-layout-allow-occlusion class="ti-half clip" data-start="0" data-duration="0.8"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // the halves part like two cars backing off
+    tl.fromTo("#ti-red", { xPercent: 0 }, { xPercent: -112, duration: 0.6, ease: "expo.inOut" }, 0.05);
+    tl.fromTo("#ti-amb", { xPercent: 0 }, { xPercent: 112, duration: 0.6, ease: "expo.inOut" }, 0.05);
+    const words = (sel, at) => tl.fromTo(sel, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.09 }, at);
+    const out = (sel, at) => tl.to(sel, { opacity: 0, filter: "blur(10px)", duration: 0.13, ease: "power2.in", stagger: 0.04 }, at);
+    words("#ti-1 span", 0.3);
+    out("#ti-1 span", 1.42);
+    words("#ti-2 span", 1.55);
+    out("#ti-2 span", 2.78);
+    words("#ti-3 > span", 2.9);
+    // "dents." gets dented: letters buckle inward on the hit
+    const hit = 3.55;
+    tl.to("#ti-3 .ch", { keyframes: [
+        { y: (i) => [6, 18, 30, 22, 10, 4][i], rotation: (i) => [-3, -8, 4, 9, -5, 0][i], scaleY: (i) => [0.96, 0.84, 0.74, 0.8, 0.9, 1][i], skewX: (i) => [0, -6, 8, -4, 3, 0][i], duration: 0.07, ease: "power3.out" },
+        { y: (i) => [4, 12, 20, 15, 7, 3][i], scaleY: (i) => [0.98, 0.88, 0.8, 0.85, 0.93, 1][i], duration: 0.4, ease: "elastic.out(1, 0.4)" }
+      ] }, hit);
+    tl.to("#ti-dents", { color: "#e3241b", duration: 0.05 }, hit);
+    out("#ti-3 > span", 4.3);
+    // DENT stamps down
+    tl.fromTo("#ti-mark", { scale: 1.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "expo.out" }, 4.45);
+    [[10, -6], [-8, 7], [5, -3], [0, 0]].forEach(([x, y], i) => tl.set("#root", { x, y }, 4.62 + i * 0.034));
+    // the mark becomes the world: its split square swallows the frame
+    tl.to("#ti-word", { opacity: 0, filter: "blur(12px)", duration: 0.2, ease: "power2.in" }, 5.45);
+    tl.to("#ti-sq", { scale: 14, x: 410, y: 0, duration: 0.5, ease: "power3.in" }, 5.5);
+    window.__timelines["title"] = tl;
+  </script>
+</template>
