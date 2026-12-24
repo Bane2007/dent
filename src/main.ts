@@ -121,6 +121,9 @@ canvas.onpointermove = e => { if (!down) return; if (Math.hypot(e.clientX - down
   if (down.k >= 0) { cast(e); if (!ray.ray.intersectPlane(ground, hitP)) return; const r = rest(down.k), gx = hitP.x, gy = -hitP.z; if (down.how === 'move') { r.x = gx + down.dx; r.y = gy + down.dy } else r.h = Math.atan2(gy - r.y, gx - r.x) + down.off; lay(down.k); flat(outline[down.k], spec(down.k), r, .5) } else if (reel) focus += d; else if (step === 1 || step === 2) { spin += d; close() } }
 canvas.onpointerup = e => { if (down && !down.moved && (step === 1 || step === 2)) { wake(); addDent(e) } if (down?.k! >= 0 && down?.moved) over(); down = null }; canvas.onpointercancel = () => { down = null }
 let last = performance.now()
-function tick(now: number) { const dt = Math.min(.05, (now - last) / 1000); last = now; if (reel) roll(dt); render(dt, reel ? 7 : 4, step === 3 || step === 4); requestAnimationFrame(tick) }
+// ?slow=4 runs everything at quarter speed so a screen recorder never drops frames; speed the recording up 4x after.
+const SLOW = Math.max(1, +(new URLSearchParams(location.search).get('slow') ?? 1) || 1)
+if (SLOW > 1) setInterval(() => document.getAnimations().forEach(a => { a.playbackRate = 1 / SLOW }), 30)
+function tick(now: number) { const dt = Math.min(.05 / SLOW, (now - last) / 1000 / SLOW); last = now; if (reel) roll(dt); render(dt, reel ? 7 : 4, step === 3 || step === 4); requestAnimationFrame(tick) }
 addEventListener('resize', () => { resize(); if (step === 1 || step === 2) close(); else if (step === 3 && ui.querySelector('#lie')) over() })
 resize(); await Promise.all([loadCar(), loadStreet(), loadBrain().catch(() => {})]); void intro(); $('#load').classList.add('gone'); requestAnimationFrame(tick)
