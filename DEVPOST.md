@@ -62,7 +62,7 @@ Dent does not decide fault. The result is an estimate, not proof.
 ## What we are proud of
 - It runs in the browser with no server.
 - A crash engine written from scratch, with lasting dents, jammed wheels and rollovers, fast enough to run thousands of crashes per check in a browser.
-- When the honest driver's story is too close to call, Dent still ruled out the other driver's false claim in 49 of 100 crashes.
+- Every test figure, including the failures (reversing, the 1.1 m dent fault), is published with the command to rerun it.
 
 ## What we learned
 - A fair tool often has to say "the dents alone can't settle it". Catching every false claim would mean wrongly rejecting honest drivers.
