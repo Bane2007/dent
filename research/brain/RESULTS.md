@@ -5,10 +5,13 @@ A small neural network that reads the evidence a person enters (dents on both ca
 ## How to reproduce
 
 ```
-N=200000 W=10 SEED=1 node research/brain/make-data.mjs   # 208 s on 10 worker threads
+CAREFUL=1 N=200000 W=10 SEED=1 node research/brain/make-data.mjs   # 208 s on 10 worker threads; CAREFUL=1 is the recipe of the shipped weights
 python research/brain/train.py                           # numpy only, ~10 min on CPU, writes public/brain.json
 N=3000 node research/brain/check.mjs                     # brand-new crashes through src/brain.ts, times guess()
 python research/brain/parity.py                          # TS forward pass vs numpy forward pass
+python research/brain/train.py check                     # hand-written gradients vs finite differences
+node research/brain/heldout.mjs                          # rebuilds the 40,000 held-out crashes from the seed and scores the shipped weights
+node research/brain/sparse.mjs [weights.json ...]        # fewer dents and looser placement
 ```
 
 ## Data
@@ -66,6 +69,50 @@ The first training set always reported up to 4 dents per car, carefully placed. 
 - Retraining: 200,000 new crashes (seed 2), same network, same recipe. Each of the four mirrored or swapped copies gets its own random reporter: half careful, half with 1 to 4 dents per car and noise anywhere from careful to 0.9 m, 0.40 rad, 0.40 m, 0.28 m.
 - Ship the new weights only if, on the same 20,000 crashes, log loss is better on both 1 dent and random 1 to 4 dents (95% range of the paired difference excludes zero), accuracy there is not worse, and careful accuracy drops by at most 1 point.
 - Physics: 300 other fresh crashes (seed 91000, 9 workers), with the app's own settings (find 300 and 6, gap 1.0; gap 0.75 is printed for comparison only), careful and 1-dent evidence from the same crashes. The result is reported whatever it is; the search is not changed.
+
+## Sparse evidence: results (25 Dec 2026)
+
+`public/brain.json` holds the first weights ("shipped" below). The retrained weights ("retrained") are a candidate in a separate commit.
+
+Checks on the shipped weights: `heldout.mjs` rebuilds the 40,000 held-out crashes from the seed and gets the published 75.8%, 44% and 89.1% again. `N=3000 SEED=4242 node research/brain/check.mjs`, a new seed: 76.0% right, 44.6% of crashes above 80% sure, 89.6% of those right. The largest gradient error in `train.py check` is 2.7e-8.
+
+20,007 fresh crashes (seed 910000, 9 workers), the same crashes in every row. "Sure" means above 80%. "Claims" is the average probability the network gives on its sure reads, so right should be close to claims.
+
+| Evidence | Weights | Right | Sure | Right when sure | Claims when sure | Sure but wrong, of all crashes | Log loss |
+|---|---|---|---|---|---|---|---|
+| Careful, up to 4 dents | shipped | 75.8% | 44.0% | 88.7% | 89.1% | 5.0% | 0.542 |
+| | retrained | 75.2% | 38.6% | 89.3% | 88.3% | 4.1% | 0.553 |
+| 1 dent per car | shipped | 68.5% | 42.5% | 80.7% | 89.3% | 8.2% | 0.699 |
+| | retrained | 70.7% | 35.6% | 85.8% | 88.2% | 5.1% | 0.628 |
+| 2 dents | shipped | 73.6% | 41.8% | 86.8% | 89.1% | 5.5% | 0.581 |
+| | retrained | 73.7% | 36.9% | 88.8% | 88.3% | 4.1% | 0.574 |
+| Random 1 to 4 dents | shipped | 72.8% | 42.9% | 85.7% | 89.2% | 6.1% | 0.606 |
+| | retrained | 73.6% | 37.4% | 88.4% | 88.2% | 4.3% | 0.579 |
+| Cars placed loosely | shipped | 73.9% | 41.4% | 87.0% | 89.1% | 5.4% | 0.577 |
+| | retrained | 73.9% | 36.0% | 88.3% | 88.4% | 4.2% | 0.576 |
+| Dents placed roughly | shipped | 72.7% | 41.0% | 86.3% | 88.9% | 5.6% | 0.598 |
+| | retrained | 73.1% | 36.8% | 87.9% | 88.1% | 4.4% | 0.587 |
+| 1 dent, everything loose | shipped | 62.7% | 39.0% | 73.9% | 89.5% | 10.2% | 0.825 |
+| | retrained | 66.6% | 30.6% | 82.0% | 88.2% | 5.5% | 0.704 |
+
+- The shipped network is overconfident on thin evidence. With 1 dent per car, its sure reads claim 89.3% and are right 80.7% of the time. That met the plan's rule for retraining.
+- Retrained minus shipped, right answers: 1 dent +2.3 points (95% range 1.8 to 2.8), random 1 to 4 dents +0.8 (0.3 to 1.3), careful -0.6 (-1.0 to -0.1). Log loss: 1 dent -0.071 (-0.078 to -0.064), random -0.027 (-0.033 to -0.021), careful +0.011 (0.006 to 0.016). It passes every condition in the plan. It is still somewhat overconfident with 1 dent.
+- Retrained data: `N=200000 W=9 SEED=2 node research/brain/make-data.mjs` (200,007 crashes), then `train.py` with its defaults; best epoch 22, temperature 1.125. On its own 40,002 held-out crashes, reported in the mixed way it was trained on: 73.5% right, 37.2% above 80% sure, 87.9% of those right (`node research/brain/heldout.mjs varied <weights>`). This is not the same test as the 75.8%, because the reports are poorer.
+- The 20,007-crash test was first run by mistake with 3 workers, which draws a partly different set of crashes. It gave the same conclusions (1 dent, sure reads right: 81.1% shipped, 85.5% retrained). The table is the run the plan asked for.
+
+### Physics search with only 1 dent per car
+
+`FIND=1 N=300 SEED=91000 node research/brain/sparse.mjs`: 306 fresh crashes, all vehicles and roads, the app's settings (300 x 6, reject above 1.0). Both columns use the same crashes.
+
+| | Full evidence | Deepest dent only |
+|---|---|---|
+| Honest "I was stopped" claims rejected | 5 of 207 (2.4%, 95% range 0.8 to 5.5%) | 5 of 207 (2.4%, 0.8 to 5.5%) |
+| False claims caught | 148 of 405 (36.5%) | 151 of 405 (37.3%) |
+| Honest rejected, as the app words it | 4 of 207 | 2 of 207 |
+| False caught, as the app words it | 143 of 405 | 137 of 405 |
+| Best fit is the true story | 198 of 306 | 197 of 306 |
+
+"As the app words it" leaves out crashes where no story fits (best misfit above 3.2): there the app says so and rejects nobody. Three honest claims were rejected with both kinds of evidence, two only with full evidence and two only with 1 dent. So in this test tapping one dent did not make honest drivers more likely to be rejected, though a small difference would not show with 207 claims. In 50 of the 306 crashes the full evidence was already one dent per car.
 
 ## Limits
 
