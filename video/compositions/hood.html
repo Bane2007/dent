@@ -3,8 +3,8 @@
     @font-face { font-family: 'ArchivoV'; src: url('assets/fonts/archivo-wdth.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
     #root { position: absolute; inset: 0; background: #fff; overflow: hidden; font-family: 'ArchivoV', sans-serif; color: #0e1116; }
     /* the diagram rail: the whole pipeline, always visible */
-    #hd-rail { position: absolute; left: 96px; right: 96px; top: 70px; height: 110px; display: flex; align-items: center; justify-content: space-between; }
-    .hd-node { position: relative; padding: 22px 36px; border-radius: 999px; background: #eef0f3; color: #5d6673; font-weight: 850; font-stretch: 112%; font-size: 52px; line-height: 1; white-space: nowrap; }
+    #hd-rail { position: absolute; left: 120px; right: 120px; top: 70px; height: 110px; display: flex; align-items: center; justify-content: space-between; }
+    .hd-node { position: relative; padding: 20px 32px; border-radius: 999px; background: #eef0f3; color: #5d6673; font-weight: 850; font-stretch: 108%; font-size: 46px; line-height: 1; white-space: nowrap; }
     .hd-node .hd-fill { position: absolute; inset: 0; border-radius: 999px; background: #0e1116; opacity: 0; }
     .hd-node span { position: relative; }
     .hd-link { flex: 1; height: 8px; margin: 0 22px; background: #eef0f3; border-radius: 8px; overflow: hidden; }
@@ -87,11 +87,11 @@
     const pan = (to, at) => tl.to("#hd-track", { x: -1920 * to, duration: 0.65, ease: "power3.inOut" }, at);
     tl.set("#hd-track", { x: 0 }, 0);
     // rail arrives as one object
-    tl.fromTo("#hd-rail", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0);
+    tl.fromTo("#hd-rail", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.15, ease: "expo.out" }, 0);
     // 1 evidence
-    on(1, 0.3);
-    blurIn("#hd-k1", 0.4); blurIn("#hd-b1", 0.6); blurIn("#hd-b1b", 1.3);
-    slideShot("#hd-s1", 0.8); slideShot("#hd-s1b", 1.6);
+    on(1, 0.05);
+    blurIn("#hd-k1", 0.05); blurIn("#hd-b1", 0.12); blurIn("#hd-b1b", 1.3);
+    slideShot("#hd-s1", 0.15); slideShot("#hd-s1b", 1.6);
     // -> 2
     tl.to("#hd-l1", { scaleX: 1, duration: 0.65, ease: "power3.inOut" }, 4.9);
     pan(1, 4.9); off(1, 5.2); on(2, 5.4);
@@ -101,10 +101,10 @@
     tl.fromTo(c1, { v: 0 }, { v: 200000, duration: 1.3, ease: "power2.out", onUpdate: () => { document.querySelector("#hd-n1").textContent = Math.round(c1.v).toLocaleString("en-US"); } }, 5.6);
     blurIn("#hd-n1s", 6.4);
     blurIn("#hd-n2s", 7.6);
-    blurIn(["#hd-r0", "#hd-r1", "#hd-r2"], 8.0, 0.5);
-    tl.fromTo("#hd-i0", { scaleX: 0 }, { scaleX: 0.33, duration: 0.5, ease: "expo.out" }, 8.1);
-    tl.fromTo("#hd-i1", { scaleX: 0 }, { scaleX: 0.76, duration: 0.7, ease: "expo.out" }, 8.6);
-    tl.fromTo("#hd-i2", { scaleX: 0 }, { scaleX: 0.89, duration: 0.7, ease: "expo.out" }, 9.1);
+    blurIn(["#hd-r0", "#hd-r1", "#hd-r2"], 7.6, 0.12);
+    tl.fromTo("#hd-i0", { scaleX: 0 }, { scaleX: 0.33, duration: 0.5, ease: "expo.out" }, 7.65);
+    tl.fromTo("#hd-i1", { scaleX: 0 }, { scaleX: 0.76, duration: 0.7, ease: "expo.out" }, 7.75);
+    tl.fromTo("#hd-i2", { scaleX: 0 }, { scaleX: 0.89, duration: 0.7, ease: "expo.out" }, 7.85);
     // -> 3
     tl.to("#hd-l2", { scaleX: 1, duration: 0.65, ease: "power3.inOut" }, 12.4);
     pan(2, 12.4); off(2, 12.7); on(3, 12.9);

@@ -18,7 +18,8 @@
     const W = 1920, H = 1080;
     const cam = (s, px, py, tx, ty) => {
       const cl = (v, lo) => Math.min(0, Math.max(lo, v));
-      return { scale: s, x: cl(tx - px * s, -(s - 1) * W), y: cl(ty - py * s, -(s - 1) * H) };
+      const hi = s > 1.02 ? Math.max(-(s - 1) * H, -96 * s) : 0; // zoomed: keep the app tab bar off the top edge
+      return { scale: s, x: cl(tx - px * s, -(s - 1) * W), y: Math.min(hi, Math.max(-(s - 1) * H, ty - py * s)) };
     };
     const PICK = [0.494 * W, 0.434 * H], CAR = [0.716 * W, 0.502 * H];
     // whip in, arriving blurred and sharpening

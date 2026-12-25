@@ -16,7 +16,7 @@ This happens in real claims. After a collision in the UK in May 2025, a driver s
 We wanted a tool anyone could use on a phone at the roadside to check which story fits the damage.
 
 ## What it does
-Dent checks the claim "I was stopped" against the damage to two cars. When both drivers say it, Dent can often rule out the false story: in simulated tests it did so in 49 of 100 crashes while wrongly rejecting only 2 of 100 honest drivers. That turns a 50/50 split into evidence an insurer or a driver can act on.
+Dent checks the claim "I was stopped" against the damage to two cars. When both drivers say it, Dent can often rule out the false story: in simulated tests it did so in 49 of 100 crashes while wrongly rejecting only 2 of 100 honest drivers. Without a camera or witness, that is a fairer starting point than a 50/50 split.
 
 1. Tap where each car is dented.
 2. Drag both cars to where they ended up.

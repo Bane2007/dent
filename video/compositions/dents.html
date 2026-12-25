@@ -25,7 +25,8 @@
     // zoom so the point (px,py) of the recording sits near (tx,ty) on screen, never showing an edge
     const cam = (s, px, py, tx, ty) => {
       const cl = (v, lo) => Math.min(0, Math.max(lo, v));
-      return { scale: s, x: cl(tx - px * s, -(s - 1) * W), y: cl(ty - py * s, -(s - 1) * H) };
+      const hi = s > 1.02 ? Math.max(-(s - 1) * H, -96 * s) : 0; // zoomed: keep the app tab bar off the top edge
+      return { scale: s, x: cl(tx - px * s, -(s - 1) * W), y: Math.min(hi, Math.max(-(s - 1) * H, ty - py * s)) };
     };
     const RED = [0.8122 * W, 0.3198 * H], YEL = [0.7557 * W, 0.3166 * H];
     // iris out of the logo's split square onto the red car
