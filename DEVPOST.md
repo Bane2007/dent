@@ -28,7 +28,7 @@ Dent does not decide fault. The result is an estimate, not proof.
 - Three.js for the scene, TypeScript and Vite for the app. It runs fully in the browser: no key, no server, nothing uploaded.
 
 ## How AI is used, and how we keep it responsible
-- A neural network trained on 200,000 crashes from our own simulator gives a quick first read: how likely each story is, and rough impact speeds. On 40,000 held-out simulated crashes it picks the right story out of three 75.8% of the time (chance is 33%). When it is above 80% sure, which is 44% of crashes, it is right 89.1% of the time. Each guess takes about 0.06 to 0.1 ms in our Node tests.
+- A neural network trained on 200,000 crashes from our own simulator gives a quick first read: how likely each story is, and rough impact speeds. On 40,000 held-out simulated crashes it picks the right story out of three 75.8% of the time (chance is 33%). When it is above 80% sure, which is 44% of crashes, it is right 89.1% of the time. With only one dent per car it is less reliable: 68.5% right, and 80.7% when it is above 80% sure. Each guess takes about 0.06 to 0.1 ms in our Node tests.
 - Then a physics search looks for crashes that could have left this damage and compares the three stories. This is called simulation-based inference. The search works from the evidence, not from the network's guess.
 - We do not use a chatbot or send anyone's data to a model. Crash evidence never leaves the phone.
 - It rejects a story only when it fits clearly worse than the best one. Close calls are reported as "Too close to call", never as a verdict.
@@ -41,6 +41,7 @@ Dent does not decide fault. The result is an estimate, not proof.
 - The reject rule and the search size were chosen on a separate earlier run of 182 crashes (2 of 111 honest claims rejected, 94 of 253 false claims caught).
 - The 200-crash test covered cars and SUVs on one road type. 14 of the 200 crashes included a flip.
 - We then ran 150 more simulated crashes with cars, SUVs and vans on dry, wet and sandy roads. 2 of 100 honest claims were wrongly rejected. 77 of 200 false claims were caught.
+- In a third run of 306 simulated crashes, 5 of 207 honest claims were wrongly rejected. The count was the same when only one dent per car was reported.
 - The same physics made and judged all of these crashes, so real life will be harder.
 - Three real staged crashes from a 1978 US DOT study (RICSAC). The true story fit best in two of them and came a close second in the third. No true story was rejected. These positions were read by eye from published figures and we looked at these tests while building, so we treat them as a sanity check, not proof.
 
