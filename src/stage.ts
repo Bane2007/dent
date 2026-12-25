@@ -107,14 +107,17 @@ export async function loadStreet() {
     const c = new CarMesh(L, W, H, col, st); c.position.set(x, 0, z); c.rotation.y = h; world.add(c) } }
 const comp = new EffectComposer(gl, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 })), bloom = new UnrealBloomPass(new T.Vector2(4, 4), .12, .4, 2.4); comp.addPass(new RenderPass(world, cam)); comp.addPass(bloom); comp.addPass(new OutputPass())
 export const at = new T.Vector3(), eye = new T.Vector3(), toAt = new T.Vector3(), toEye = new T.Vector3()
-export function resize() { const r = Math.min(innerWidth < 700 ? 1.25 : 2, devicePixelRatio); gl.setPixelRatio(r); gl.setSize(innerWidth, innerHeight, false); comp.setPixelRatio(r); comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
+// Lite mode skips the bloom pass and draws fewer pixels: on touch devices from the start, elsewhere once frames run slow.
+let lite = matchMedia('(pointer: coarse)').matches || innerWidth < 700, ft = 0, fn = 0
+const adapt = !/[?&]slow=/.test(location.search)
+export function resize() { const r = Math.min(lite ? 1.25 : 2, devicePixelRatio); gl.setPixelRatio(r); gl.setSize(innerWidth, innerHeight, false); comp.setPixelRatio(r); comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 /** Put a thing of this width (m) nicely in the free part of the screen. az/el in radians. */
 export function shoot(x: number, z: number, width: number, az: number, el: number, snap = false, lift = 0) {
   const tall = innerHeight > innerWidth, half = Math.tan(cam.fov * Math.PI / 360), d = Math.max(width / 2 / (half * cam.aspect), width * .3 / half) * 1.12, down = d * half * (lift || (tall ? .3 : .24))
   toAt.set(x, .4, z); toEye.set(x + Math.cos(az) * Math.cos(el) * d, .4 + Math.sin(el) * d, z + Math.sin(az) * Math.cos(el) * d); const f = toAt.clone().sub(toEye).normalize(), up = new T.Vector3(0, 1, 0).addScaledVector(f, -f.y).normalize().multiplyScalar(-down); toAt.add(up); toEye.add(up); toEye.y = Math.max(.5, toEye.y); if (snap) { at.copy(toAt); eye.copy(toEye) } }
 let day = 0
 /** Work light: a touch brighter while placing cars. */
-export function render(dt: number, speed = 3.2, bright = false) { day += ((bright ? 1 : 0) - day) * Math.min(1, dt * 5); gl.toneMappingExposure = 1.15 + day * .1; const k = 1 - Math.exp(-dt * speed); at.lerp(toAt, k); eye.lerp(toEye, k); cam.position.copy(eye); cam.lookAt(at); clearView(dt); near.value = eye.distanceTo(at); eyeW.value.copy(eye); cam.updateMatrixWorld(); camVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); clipOn.value = 1; rig.position.set(at.x, 0, at.z); comp.render(dt) }
+export function render(dt: number, speed = 3.2, bright = false) { day += ((bright ? 1 : 0) - day) * Math.min(1, dt * 5); gl.toneMappingExposure = 1.15 + day * .1; const k = 1 - Math.exp(-dt * speed); at.lerp(toAt, k); eye.lerp(toEye, k); cam.position.copy(eye); cam.lookAt(at); clearView(dt); near.value = eye.distanceTo(at); eyeW.value.copy(eye); cam.updateMatrixWorld(); camVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); clipOn.value = 1; rig.position.set(at.x, 0, at.z); if (!lite && adapt && dt > 0) { ft += dt; if (++fn === 90) { if (ft / fn > 1 / 40) { lite = true; resize() } ft = fn = 0 } } if (lite) gl.render(world, cam); else comp.render(dt) }
 export const pose = (m: T.Object3D, p: Pose) => { m.position.set(p.x, 0, -p.y); m.rotation.y = p.h }
 /** Photograph the scene from above, for the picture choices. */
 const top = new T.OrthographicCamera(-1, 1, 1, -1, .1, 80)
