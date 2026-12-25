@@ -1,7 +1,7 @@
 # Dent
 
 ## Tagline
-Two drivers both say "I was stopped". Dent checks which story the dents support.
+Two drivers both say "I was stopped". Dent checks which story the dents support. In simulated tests it ruled out the false story in 49 of 100 crashes while rejecting only 2 of 100 honest claims.
 
 ## Links
 - Live demo: https://dent-green.vercel.app
@@ -25,11 +25,11 @@ Dent checks the claim "I was stopped" against the damage to two cars.
 
 A neural network gives a quick first read. Then a physics search simulates thousands of 3D crashes for each of three stories: red was stopped, yellow was stopped, or both were moving. It looks for crashes that leave similar dents and end in similar places. The physics search makes the final call.
 
-Three numbers you will see: the network was trained on 200,000 simulated crashes; one check replays a few thousand 3D crashes in the browser (2,906 in the example); Dent was tested on 656 fresh simulated crashes.
+The numbers behind it: the network was trained on 200,000 simulated crashes; one check replays a few thousand 3D crashes in the browser (2,906 in the example); Dent was tested on 656 fresh simulated crashes.
 
 Dent rejects a story only when it fits clearly worse than the best one. If two stories fit about as well, it says "Too close to call", shows how well each of the three stories fits, and suggests adding missed dents or placing the cars more exactly. If no crash it tries ends like the evidence, it says "Something doesn't add up" and asks you to check the dents and positions.
 
-A "See an example" button on the first screen loads a simulated crash and shows its result at once. Pick Red to see a clear answer.
+A "See an example" button on the first screen loads a simulated crash and shows its result at once. Choose Red as the stopped driver to see a clear answer.
 
 Dent does not decide fault. The result is an estimate, not proof.
 
@@ -41,7 +41,7 @@ Dent does not decide fault. The result is an estimate, not proof.
 ## How AI is used, and how we keep it responsible
 - A neural network trained on 200,000 crashes from our own simulator gives a quick first read: how likely each story is, and rough impact speeds. On 40,000 held-out simulated crashes it picks the right story out of three 75.8% of the time (chance is 33%). When it is above 80% sure, which is 44% of crashes, it is right 89.1% of the time. With only one dent per car it is less reliable: 68.5% right, and 80.7% when it is above 80% sure. Each guess takes about 0.06 to 0.1 ms in our Node tests.
 - Then a physics search looks for crashes that could have left this damage and compares the three stories. The search works from the evidence, not from the network's guess.
-- On 150 test crashes the network picked the right story 117 times and the physics 97. But it learned from our own simulator and has never seen a real crash, so the physics makes the final call.
+- On 150 test crashes the network picked the right story 117 times and the best physics fit 97. The network learned from the same simulator that made these test crashes, so that comparison favours it, and it has never seen a real crash. The physics makes the final call.
 - We do not use a chatbot or send anyone's data to a model. Crash evidence never leaves the phone.
 - It rejects a story only when it fits clearly worse than the best one. Close calls are reported as "Too close to call", never as a verdict.
 - Speeds are rough, so the app shows words, not numbers.
@@ -52,7 +52,7 @@ Dent does not decide fault. The result is an estimate, not proof.
 - **Overall:** in three fresh simulated tests (656 crashes) with the shipped settings, 8 of 423 honest "I was stopped" claims were wrongly rejected and 316 of 889 false claims were caught. We chose to miss a false claim rather than reject an honest driver. The reject rule was tuned on a separate earlier run.
 - **Honest driver's view:** in test 2, 97 of 100 honest drivers saw "Too close to call", because "both moving" often fits about as well. Dent still ruled out the other driver's false claim in 49 of those 100 crashes.
 - **Reversing:** Dent only tries cars driving forwards. In 24 crashes where one car backed into a stopped one, it never gave the stopped driver a fair answer.
-- **Real crashes:** three staged crashes from a 1978 US DOT study (RICSAC). The true story fit best in two and came second in the third. None was rejected. Positions were read by eye from published figures, so this is a sanity check, not proof.
+- **Real crashes:** three staged crashes from a 1978 US DOT study (RICSAC). The true story fit best in two and came second in the third. None was rejected. Positions were read by eye from published figures, and the engine was built while looking at these tests, so this is a sanity check, not an independent test.
 - The same physics made and judged the simulated crashes, so real life will be harder. Full figures and the commands to rerun them are in the README.
 
 ## Challenges
@@ -61,11 +61,12 @@ Dent does not decide fault. The result is an estimate, not proof.
 
 ## What we are proud of
 - It runs in the browser with no server.
-- Across three fresh simulated tests, 8 of 423 honest claims were wrongly rejected.
+- A crash engine written from scratch, with lasting dents, jammed wheels and rollovers, fast enough to run thousands of crashes per check in a browser.
 - When the honest driver's story is too close to call, Dent still ruled out the other driver's false claim in 49 of 100 crashes.
 
 ## What we learned
 - A fair tool often has to say "the dents alone can't settle it". Catching every false claim would mean wrongly rejecting honest drivers.
+- Most honest drivers get "Too close to call" because "both moving" fits about as well. The useful output is ruling out the other driver's false claim.
 
 ## What's next
 - Asking where the broken glass landed, which shows where the cars hit. In a separate first test on 150 other simulated crashes, this ruled out the other driver's false claim in 56 of 100 cases, against 42 of 100 without it on the same crashes, with no honest driver rejected. It is not in the app yet.
