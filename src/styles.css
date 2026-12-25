@@ -37,7 +37,7 @@ button:disabled{cursor:not-allowed;text-decoration:line-through}.warn{color:#b31
 .small{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.small button{min-height:44px;padding:0 14px;border-radius:99px;font-weight:650;font-size:14px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--edge)}
 
 /* 0: the hook */
-.s0{gap:16px}.s0 h1{font-size:clamp(32px,6vw,52px)}
+.s0{gap:16px}.s0 h1{font-size:clamp(30px,7vw,40px)}
 .say{display:grid;gap:8px;width:100%}.say p{justify-self:start;max-width:80%;padding:11px 16px;border-radius:18px 18px 18px 5px;font-weight:750;font-size:18px;text-align:left;color:#fff;background:var(--red)}.say p+p{justify-self:end;border-radius:18px 18px 5px 18px;background:var(--amber);color:var(--ink)}
 .say p{animation:pop .5s var(--ease) backwards}.say p+p{animation-delay:.5s}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.94)}}
 
