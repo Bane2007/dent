@@ -10,6 +10,8 @@ Which story fits the dents? Two drivers both say "I was stopped". Dent checks wh
 ## The problem
 After a small crash, both drivers may say "I was stopped". Sometimes there is no camera and no witness. What is left is the damage and the places where the cars came to rest.
 
+This happens in real claims. After a collision in the UK in May 2025, a driver sent their insurer damage photos, a map and a diagram of both cars; the other side told a different story, nothing had filmed it, and the insurer split the blame 50/50 ([Financial Ombudsman Service, DRN-5934579](https://www.financial-ombudsman.org.uk/decision/DRN-5934579.pdf)).
+
 ## How it works
 ![Evidence goes to a neural network, then a physics search, then a verdict](docs/how-it-works.svg)
 
