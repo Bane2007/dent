@@ -227,6 +227,13 @@ try:
             hold(1.0)
         # the payoff uses the app's built-in example crash: decisive verdict
         tap_el("#home", "go_home", travel=0.8)
+        wait_for("#new")
+        if page.locator("#on").count():
+            # home keeps the crash ("Carry on"); clear it, then home again for "Try an example"
+            hold(0.6)
+            tap_el("#new", "new_crash", travel=0.6)
+            hold(1.0)
+            tap_el("#home", "go_home2", travel=0.8)
         wait_for("#ex")
         hold(2.2)
         mark("intro2")

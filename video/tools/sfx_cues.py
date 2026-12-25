@@ -28,7 +28,7 @@ cues = [  # (picture hit time, file, volume, duration)
     (34.4, "pop", .3, .3),
     (37.76, "click", .65, .3),
     (38.42, "impact-bass-2", .5, 2.6), (38.42, "stamp", .6, 1.2),
-    (39.65, "whoosh-short", .45, .5), (42.2, "click", .6, .3), (44.65, "whoosh-lo", .45, .6),
+    (39.65, "whoosh-short", .45, .5), (42.3, "click", .6, .3), (44.65, "whoosh-lo", .45, .6),
     (46.0, "crash", .45, 2.0),
     (50.05, "whoosh-short", .45, .5), (55.2, "whoosh", .45, .5), (62.7, "whoosh-lo", .45, .6), (68.9, "whoosh-short", .45, .5),
     ("bed", 55.6, "typing", .2, 1.3),
@@ -43,6 +43,20 @@ cues = [  # (picture hit time, file, volume, duration)
     (106.82, "stamp", .55, 1.2), (106.82, "impact-bass-1", .45, 1.8),
     (108.45, "whoosh-short", .4, .5), (108.65, "pop", .3, .3),
 ]
+# v4: a 10 s real-claim scene was inserted at 13 s; everything from 13 s on moves 10 s later.
+SHIFT_AT, SHIFT = 13.0, 10.0
+def _sh(c):
+    if c[0] == "riser": return ("riser", c[1] + SHIFT if c[1] >= SHIFT_AT else c[1], c[2])
+    if c[0] == "bed": return ("bed", c[1] + SHIFT if c[1] >= SHIFT_AT else c[1], *c[2:])
+    return (c[0] + SHIFT if c[0] >= SHIFT_AT else c[0], *c[1:])
+cues = [_sh(c) for c in cues] + [
+    (13.1, "whoosh-lo", .45, .6),
+    (15.7, "pop", .35, .3), (16.3, "pop", .35, .3), (16.9, "pop", .4, .3),
+    (18.5, "whoosh-short", .45, .5),
+    (21.0, "impact-bass-1", .45, 1.6), (21.0, "stamp", .5, 1.2),
+    (22.85, "whoosh-short", .4, .5),
+]
+cues.sort(key=lambda c: c[1] if c[0] in ("riser", "bed") else c[0])
 tags, lanes = [], []
 n = 0
 for c in cues:

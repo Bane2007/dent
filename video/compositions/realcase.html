@@ -1,0 +1,54 @@
+<template>
+  <style>
+    @font-face { font-family: 'ArchivoV'; src: url('assets/fonts/archivo-wdth.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+    #root { position: absolute; inset: 0; background: #fff; overflow: hidden; font-family: 'ArchivoV', sans-serif; color: #0e1116; }
+    .rc-big { position: absolute; left: 150px; font-weight: 900; font-stretch: 125%; font-size: 150px; line-height: 1.02; letter-spacing: -0.015em; white-space: nowrap; }
+    .rc-big span { display: inline-block; margin-right: .22em; }
+    #rc-k { top: 330px; font-size: 128px; }
+    #rc-k small { display: block; font-size: 72px; font-stretch: 110%; font-weight: 800; color: #5d6673; letter-spacing: 0; margin-top: 30px; }
+    #rc-list { position: absolute; left: 150px; top: 300px; }
+    #rc-list div { font-weight: 900; font-stretch: 122%; font-size: 104px; line-height: 1.25; white-space: nowrap; display: flex; align-items: center; gap: 46px; }
+    #rc-list i { display: block; width: 70px; height: 70px; border-radius: 18px; background: #0e1116; flex: none; }
+    #rc-two { top: 330px; }
+    #rc-two .hl { color: #e3241b; }
+    #rc-split { position: absolute; left: 150px; top: 170px; font-weight: 800; font-stretch: 112%; font-size: 84px; white-space: nowrap; }
+    #rc-num { position: absolute; left: 140px; top: 300px; font-weight: 900; font-stretch: 125%; font-size: 430px; line-height: .9; letter-spacing: -0.03em; white-space: nowrap; }
+    #rc-num .a { color: #e3241b; } #rc-num .b { color: #f2a900; } #rc-num .s { color: #c9ced6; }
+    #rc-src { position: absolute; left: 150px; top: 880px; font-weight: 700; font-stretch: 108%; font-size: 40px; color: #5d6673; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="realcase" data-width="1920" data-height="1080">
+    <div id="rc-k" class="rc-big clip" data-start="0" data-duration="2.6"><span>This</span><span>really</span><span>happens.</span><small>A real claim. UK, May 2025.</small></div>
+    <div id="rc-list" class="clip" data-start="2.55" data-duration="2.9">
+      <div id="rc-l1"><i></i>Damage photos.</div>
+      <div id="rc-l2"><i></i>A map.</div>
+      <div id="rc-l3"><i></i>A diagram of both cars.</div>
+    </div>
+    <div id="rc-two" class="rc-big clip" data-start="5.4" data-duration="2.2"><span>Two</span><span>stories.</span><br /><span class="hl">No</span><span class="hl">footage.</span></div>
+    <div id="rc-split" class="clip" data-start="7.55" data-duration="2.45">The insurer split the blame</div>
+    <div id="rc-num" class="clip" data-start="7.55" data-duration="2.45"><span class="a">50</span><span class="s">/</span><span class="b">50</span></div>
+    <div id="rc-src" class="clip" data-start="7.55" data-duration="2.45">Financial Ombudsman Service, decision DRN-5934579</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const blurIn = (sel, at, st = 0.08) => tl.fromTo(sel, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power2.out", stagger: st }, at);
+    const blurOut = (sel, at) => tl.to(sel, { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power2.in" }, at);
+    blurIn("#rc-k > span", 0.1, 0.09);
+    blurIn("#rc-k small", 0.75);
+    blurOut("#rc-k", 2.42);
+    [["#rc-l1", 2.7], ["#rc-l2", 3.3], ["#rc-l3", 3.9]].forEach(([s, t]) => {
+      tl.fromTo(`${s}`, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.22, ease: "expo.out" }, t);
+      tl.fromTo(`${s} i`, { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, t);
+    });
+    blurOut("#rc-list", 5.26);
+    blurIn("#rc-two span", 5.5, 0.1);
+    blurOut("#rc-two", 7.42);
+    blurIn("#rc-split", 7.62);
+    tl.fromTo("#rc-num .a", { opacity: 0, xPercent: -30 }, { opacity: 1, xPercent: 0, duration: 0.3, ease: "expo.out" }, 8.0);
+    tl.fromTo("#rc-num .b", { opacity: 0, xPercent: 30 }, { opacity: 1, xPercent: 0, duration: 0.3, ease: "expo.out" }, 8.0);
+    tl.fromTo("#rc-num .s", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "expo.out" }, 8.12);
+    [[10, -6], [-8, 5], [4, -3], [0, 0]].forEach(([x, y], i) => tl.set("#rc-num", { x, y }, 8.28 + i * 0.034));
+    blurIn("#rc-src", 8.5);
+    blurOut(["#rc-split", "#rc-num", "#rc-src"], 9.84);
+    window.__timelines["realcase"] = tl;
+  </script>
+</template>

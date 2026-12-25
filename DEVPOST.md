@@ -69,7 +69,7 @@ Dent does not decide fault. The result is an estimate, not proof.
 - A fair tool often has to say "the dents alone can't settle it". Catching every false claim would mean wrongly rejecting honest drivers.
 
 ## What's next
-- Asking where the broken glass landed, which shows where the cars hit. In a first test on 150 simulated crashes, this ruled out the other driver's false claim in 56 of 100 cases instead of 42, with no honest driver rejected. It is not in the app yet.
+- Asking where the broken glass landed, which shows where the cars hit. In a separate first test on 150 other simulated crashes, this ruled out the other driver's false claim in 56 of 100 cases, against 42 of 100 without it on the same crashes, with no honest driver rejected. It is not in the app yet.
 - Reversing cars, then walls, poles and slopes.
 - Photo input for dents.
 - Testing on more real crash data with someone who reconstructs crashes for a living.

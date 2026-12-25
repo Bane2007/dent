@@ -9,9 +9,9 @@
   </style>
   <div id="root" data-composition-id="stops" data-width="1920" data-height="1080">
     <div id="st-cam" data-layout-allow-overflow>
-      <video id="st-v1" class="clip" src="assets/app/wide.mp4" muted playsinline data-start="0" data-duration="8.4" data-media-start="21.15"></video>
+      <video id="st-v1" class="clip" src="assets/app/wide.mp4" muted playsinline data-start="0" data-duration="8.4" data-media-start="21.34"></video>
     </div>
-    <div id="st-step" class="step clip" data-start="0.35" data-duration="8.0"><b>2</b>Stops</div>
+    <div id="st-step" class="step clip" data-start="4.7" data-duration="3.65"><b>2</b>Positions</div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
@@ -23,7 +23,7 @@
     const PICK = [0.494 * W, 0.434 * H], CAR = [0.716 * W, 0.502 * H];
     // whip in, arriving blurred and sharpening
     tl.fromTo("#st-cam", { ...cam(1.2, 0, 0, 0, 0), x: 0, filter: "blur(14px)" }, { ...cam(1.08, W / 2, H / 2, W / 2, H / 2), filter: "blur(0px)", duration: 0.3, ease: "expo.out" }, 0);
-    tl.fromTo("#st-step", { scaleX: 0.25, opacity: 0, filter: "blur(12px)" }, { scaleX: 1, opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "power3.out" }, 0.35);
+    tl.fromTo("#st-step", { scaleX: 0.25, opacity: 0, filter: "blur(12px)" }, { scaleX: 1, opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "power3.out" }, 4.7);
     // lean into the picture grid while the six pictures fill in
     tl.to("#st-cam", { ...cam(1.28, W / 2, H * 0.52, W / 2, H * 0.55), duration: 0.8, ease: "power2.inOut" }, 0.6);
     // the tap picks one; the camera dives into it
