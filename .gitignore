@@ -7,3 +7,4 @@ __pycache__/
 research/brain/data/
 
 .vercel
+.playwright-cli/

@@ -100,11 +100,11 @@ b.r{color:var(--red)}b.y{color:#c98a00}
 .s6 .three div{padding:0 30px;border-left:1px solid var(--line)}
 .s6 .three div:first-child{padding-left:0;border:0}
 .s6 .three .stamp{font-size:22px;margin-bottom:30px}
-.s6 .three p{font-size:23px;line-height:1.4;color:var(--mute)}
+.s6 .three p{font-size:21px;line-height:1.4;color:var(--mute)}
 .s6 .three p strong{color:var(--ink)}
-.s6 .not{position:absolute;left:0;right:0;bottom:0;height:220px;background:var(--ink);color:#fff;padding:36px 64px 0;display:grid;grid-template-columns:330px 1fr 1fr 1fr;gap:30px}
+.s6 .not{position:absolute;left:0;right:0;bottom:0;height:220px;background:var(--ink);color:#fff;padding:36px 64px 0;display:grid;grid-template-columns:270px repeat(4,minmax(0,1fr));gap:26px}
 .s6 .not h3{font-weight:880;font-stretch:120%;font-size:34px;line-height:1.05}
-.s6 .not p{font-size:20px;line-height:1.4;color:#c4c9cf;border-top:2px solid var(--red);padding-top:12px}
+.s6 .not p{font-size:18px;line-height:1.4;color:#c4c9cf;border-top:2px solid var(--red);padding-top:12px}
 .s6 .not p strong{color:#fff;display:block;font-size:21px;margin-bottom:2px}
 
 /* 7 close */
@@ -179,7 +179,7 @@ b.r{color:var(--red)}b.y{color:#c98a00}
     <div><strong>75.8%</strong><span>Network picks the right story out of three on 40,000 held-out simulated crashes. Chance is 33%.</span></div>
     <div><strong>89.1%</strong><span>when the network is above 80% sure, which happens in 44% of crashes.</span></div>
   </div>
-  <div class="cav"><b>Read this first</b><p>The same physics made these test crashes and then judged them, so real crashes will be harder. The test covered cars and SUVs on one road type.</p></div>
+  <div class="cav"><b>Read this first</b><p>The same physics made these test crashes and then judged them, so real crashes will be harder. The test covered cars and SUVs on one road type. A wider run with vans and every road wrongly rejected 2 of 100 honest drivers.</p></div>
   <div class="foot"><span class="logo"><i></i>DENT</span><span>5</span></div>
 </section>
 
@@ -187,15 +187,16 @@ b.r{color:var(--red)}b.y{color:#c98a00}
 <section class="s6">
   <h2 class="wide">Three possible answers. None of them is fault.</h2>
   <div class="three">
-    <div><span class="stamp yes">Story fits</span><p><strong>The claim fits the dents,</strong> and no other story comes close.</p></div>
+    <div><span class="stamp yes">Story fits</span><p><strong>The claim fits the dents,</strong> and no other story comes close. Rare in testing: honest drivers mostly hear “Too close to call”.</p></div>
     <div><span class="stamp tie">Too close to call</span><p><strong>Another story fits about as well.</strong> Dent says so and shows how well each of the three fits.</p></div>
-    <div><span class="stamp no">Story doesn’t fit</span><p><strong>Another story fits clearly better.</strong> Dent only rejects a claim when the gap is large.</p></div>
+    <div><span class="stamp no">Story doesn’t fit</span><p><strong>Another story fits clearly better.</strong> Dent only rejects a claim when the gap is large. It ruled out the other driver’s false story in 49 of 100 test crashes.</p></div>
   </div>
   <div class="not">
     <h3>What Dent will not do</h3>
     <p><strong>Decide fault.</strong>It tests one claim against the damage. Who pays is not its call.</p>
     <p><strong>Stand as proof.</strong>The result is an estimate from simulated crashes, not evidence for court.</p>
     <p><strong>Upload anything.</strong>The network and the physics search both run in the browser.</p>
+    <p><strong>Check reversing.</strong>It only tries cars driving forwards, and the app warns about it.</p>
   </div>
 </section>
 
