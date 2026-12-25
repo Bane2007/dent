@@ -14,6 +14,8 @@ Scripts used to build and test Dent. Run them from the repo root after `npm inst
 | `flip.mjs` | Counts how simulated cars end up: wheels, side or roof. | `node research/flip.mjs` |
 | `flipfind.mjs` | Checks that the search can find a crash that leaves an SUV on its side or roof. | `node research/flipfind.mjs` |
 | `brain/make-data.mjs` | Simulates crashes, blurs them into what a person would report, and saves training data for the network in `brain/data/` (ignored by git). | `node research/brain/make-data.mjs` (env `N`, `W`, `SEED`) |
+| `brain/heldout.mjs` | Rebuilds the network's held-out crashes from their seed and scores the shipped weights. | `node research/brain/heldout.mjs` |
+| `brain/sparse.mjs` | How the network, and with `FIND=1` the physics search, cope with fewer dents and looser placement. | `node research/brain/sparse.mjs` |
 | `pack-car.mjs` | Shrinks the source car model into `public/car.glb`. Needs `assets-src/car.glb`, which is not in the repo. | `node research/pack-car.mjs` |
 | `time.mjs` | Times the starting-picture generator of the first, flat engine. Earlier prototype, kept for the record. | `node research/time.mjs` |
 | `check.mjs` | Flat engine on the real crashes. Earlier prototype, kept for the record. | `node research/check.mjs` or `npm run check` |
