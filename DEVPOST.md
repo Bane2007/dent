@@ -41,9 +41,11 @@ Dent does not decide fault. The result is an estimate, not proof.
 - The reject rule and the search size were chosen on a separate earlier run of 182 crashes (2 of 111 honest claims rejected, 94 of 253 false claims caught).
 - The 200-crash test covered cars and SUVs on one road type. 14 of the 200 crashes included a flip.
 - We then ran 150 more simulated crashes with cars, SUVs and vans on dry, wet and sandy roads. 2 of 100 honest claims were wrongly rejected. 77 of 200 false claims were caught.
+- In that second run, 97 of 100 honest drivers would see "Too close to call", because "both moving" often fits about as well. Dent helps most by ruling out the other driver's claim, which it did in 49 of those 100 crashes.
+- Dent does not work when a car was reversing. The search only tries cars driving forwards. In 24 simulated crashes where one car backed into a stopped one, it never gave the stopped driver a fair answer.
 - In a third run of 306 simulated crashes, 5 of 207 honest claims were wrongly rejected. The count was the same when only one dent per car was reported.
 - The same physics made and judged all of these crashes, so real life will be harder.
-- Three real staged crashes from a 1978 US DOT study (RICSAC). The true story fit best in two of them and came a close second in the third. No true story was rejected. These positions were read by eye from published figures and we looked at these tests while building, so we treat them as a sanity check, not proof.
+- Three real staged crashes from a 1978 US DOT study (RICSAC). The true story fit best in two of them and came second in the third. No true story was rejected. These positions were read by eye from published figures and we looked at these tests while building, so we treat them as a sanity check, not proof.
 
 ## Challenges
 - Making dents that stay dented and wheels that jam, without a full physics library, fast enough to run thousands of times in a browser.
@@ -58,12 +60,12 @@ Dent does not decide fault. The result is an estimate, not proof.
 - A fair tool often has to say "the dents alone can't settle it". Catching every false claim would mean wrongly rejecting honest drivers.
 
 ## What's next
-- Walls, poles and slopes.
+- Reversing cars, then walls, poles and slopes.
 - Photo input for dents.
 - Testing on more real crash data with someone who reconstructs crashes for a living.
 
 ## Limits
-More than two vehicles, walls, poles, slopes, motorbikes, people, airborne crashes and drivers steering on purpose after the hit are not covered. The same physics made and judged the simulated test crashes, so real life will be harder.
+Reversing cars, more than two vehicles, walls, poles, slopes, motorbikes, people, airborne crashes and drivers steering on purpose after the hit are not covered. The same physics made and judged the simulated test crashes, so real life will be harder.
 
 ## Built with
 TypeScript, Three.js, Vite, Web Workers, WebGL
