@@ -36,7 +36,11 @@ b.r{color:var(--red)}b.y{color:#c98a00}
 .s2 .say p{font-weight:850;font-stretch:100%;font-size:50px;white-space:nowrap;line-height:1.05;letter-spacing:-.02em;padding:22px 30px 24px;border-radius:30px 30px 30px 8px;color:#fff;background:var(--red);justify-self:start}
 .s2 .say p.b{background:var(--amber);color:var(--ink);border-radius:30px 30px 8px 30px;justify-self:end;margin-right:28px}
 .s2 .say p em{font-style:normal;text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:6px}
-.s2 .txt{font-size:28px;line-height:1.4;color:var(--mute);margin-top:56px;max-width:24ch}
+.s2 .txt{font-size:26px;line-height:1.4;color:var(--mute);margin-top:40px;max-width:25ch}
+.s2 .case{margin-top:30px;margin-right:48px;border-left:6px solid var(--red);background:#fff;padding:14px 20px;border-radius:4px 12px 12px 4px}
+.s2 .case b{display:block;font-weight:880;font-stretch:118%;font-size:17px;letter-spacing:.02em}
+.s2 .case p{font-size:19px;line-height:1.38;margin-top:5px;color:var(--ink)}
+.s2 .case small{display:block;font-size:14px;color:var(--mute);margin-top:6px}
 .s2 .txt strong{color:var(--ink)}
 .s2 .r{position:relative}
 .s2 .r img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -95,11 +99,11 @@ b.r{color:var(--red)}b.y{color:#c98a00}
 
 /* 6 answers */
 .s6{padding:54px 64px 0}
-.s6 h2{font-size:52px;max-width:19ch}
+.s6 h2{font-size:52px;max-width:none}
 .s6 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:62px}
 .s6 .three div{padding:0 30px;border-left:1px solid var(--line)}
 .s6 .three div:first-child{padding-left:0;border:0}
-.s6 .three .stamp{font-size:22px;margin-bottom:30px}
+.s6 .three .stamp{font-size:19px;margin-bottom:30px}
 .s6 .three p{font-size:21px;line-height:1.4;color:var(--mute)}
 .s6 .three p strong{color:var(--ink)}
 .s6 .not{position:absolute;left:0;right:0;bottom:0;height:220px;background:var(--ink);color:#fff;padding:36px 64px 0;display:grid;grid-template-columns:270px repeat(4,minmax(0,1fr));gap:26px}
@@ -137,7 +141,8 @@ b.r{color:var(--red)}b.y{color:#c98a00}
 <section class="s2">
   <div class="l">
     <div class="say"><p>I was stopped.</p><p class="b">No, <em>I</em> was stopped.</p></div>
-    <p class="txt">Sometimes there is no camera and no witness. <strong>What is left is the damage, and where the cars stopped.</strong></p>
+    <p class="txt">Sometimes there is no camera and no witness. <strong>What is left is the damage, and where the cars ended up.</strong></p>
+    <div class="case"><b>A real claim, UK, May 2025</b><p>Damage photos, a map and a diagram of both cars. Two different stories, no footage. The insurer split the blame 50/50.</p><small>Financial Ombudsman Service, decision DRN-5934579</small></div>
   </div>
   <figure class="r"><img src="img/rest.jpg" alt=""><figcaption>Where the two cars ended up, in Dent’s example crash</figcaption></figure>
 </section>
@@ -147,7 +152,7 @@ b.r{color:var(--red)}b.y{color:#c98a00}
   <h2 class="wide">Four steps on a phone.</h2>
   <div class="row">
     <figure><div class="ph"><img src="img/m-1dent.jpg" alt=""></div><figcaption><span>1</span>Tap where each car is dented.</figcaption></figure>
-    <figure><div class="ph"><img src="img/m-3place.jpg" alt=""></div><figcaption><span>2</span>Drag both cars to where they stopped.</figcaption></figure>
+    <figure><div class="ph"><img src="img/m-3place.jpg" alt=""></div><figcaption><span>2</span>Drag both cars to where they ended&nbsp;up.</figcaption></figure>
     <figure><div class="ph"><img src="img/m-4claim.jpg" alt=""></div><figcaption><span>3</span>Pick the driver who says “I&nbsp;was&nbsp;stopped”.</figcaption></figure>
     <figure class="big"><div class="ph"><img src="img/m-ex-verdict.jpg" alt=""></div><figcaption><span>4</span>Read the answer, and watch the replay.</figcaption></figure>
   </div>
@@ -165,31 +170,31 @@ b.r{color:var(--red)}b.y{color:#c98a00}
       <li><span>Both moving</span><em>7%</em><i><b style="width:7%"></b></i></li></ul></div>
       <div class="t"><span class="n">2 FIRST READ</span><h3>Neural network</h3><p>Trained on 200,000 simulated crashes. Its quick guess: yellow was the one stopped.</p></div></div>
     <div class="st"><div class="pic"><img src="img/ex-search.jpg" alt=""><div class="count">2,906<small>3D crashes tried</small></div></div><div class="t"><span class="n">3 CHECK</span><h3>Physics search</h3><p>Replays crashes for all three stories in the browser. Closest match: red moving slowly, yellow stopped.</p></div></div>
-    <div class="st v"><div class="pic"><span class="stamp no">Story doesn’t fit</span></div><div class="t"><span class="n">4 ANSWER</span><h3>The dents don’t back red up</h3><p>No crash with red stopped makes these dents. Network and physics agree.</p></div></div>
+    <div class="st v"><div class="pic"><span class="stamp no">Story doesn’t fit</span></div><div class="t"><span class="n">4 ANSWER</span><h3>The dents don’t back red up</h3><p>No crash we tried with red stopped makes these dents. Network and physics agree.</p></div></div>
   </div>
   <div class="foot"><span class="logo"><i></i>DENT</span><span>4</span></div>
 </section>
 
 <!-- 5 -->
 <section class="s5">
-  <p class="kick">Fairness test on 200 fresh simulated crashes</p>
-  <div class="hero"><span class="big">1 of 116</span><p>honest “I was stopped” claims was wrongly rejected.</p></div>
+  <p class="kick">Fairness tests: three fresh runs, 656 simulated crashes</p>
+  <div class="hero"><span class="big">8 of 423</span><p>honest “I was stopped” claims were wrongly rejected.</p></div>
   <div class="grid">
-    <div><strong>91 of 284</strong><span>false claims were caught. The other 193 were not, by design: when unsure, Dent lets a claim stand rather than reject an honest driver.</span></div>
+    <div><strong>316 of 889</strong><span>false claims were caught. The rest were not, by design: when unsure, Dent lets a claim stand rather than reject an honest driver.</span></div>
     <div><strong>75.8%</strong><span>Network picks the right story out of three on 40,000 held-out simulated crashes. Chance is 33%.</span></div>
-    <div><strong>89.1%</strong><span>when the network is above 80% sure, which happens in 44% of crashes.</span></div>
+    <div><strong>89.1%</strong><span>when the network is above 80% sure, which happens in 44% of crashes. With only one dent per car: 68.5%.</span></div>
   </div>
-  <div class="cav"><b>Read this first</b><p>The same physics made these test crashes and then judged them, so real crashes will be harder. The test covered cars and SUVs on one road type. A wider run with vans and every road wrongly rejected 2 of 100 honest drivers.</p></div>
+  <div class="cav"><b>Read this first</b><p>The same physics made these test crashes and then judged them, so real crashes will be harder. The runs covered cars, SUVs and vans on dry, wet and sandy roads.</p></div>
   <div class="foot"><span class="logo"><i></i>DENT</span><span>5</span></div>
 </section>
 
 <!-- 6 -->
 <section class="s6">
-  <h2 class="wide">Three possible answers. None of them is fault.</h2>
+  <h2 class="wide">Dent’s answers.<br>None of them is fault.</h2>
   <div class="three">
     <div><span class="stamp yes">Story fits</span><p><strong>The claim fits the dents,</strong> and no other story comes close. Rare in testing: honest drivers mostly hear “Too close to call”.</p></div>
     <div><span class="stamp tie">Too close to call</span><p><strong>Another story fits about as well.</strong> Dent says so and shows how well each of the three fits.</p></div>
-    <div><span class="stamp no">Story doesn’t fit</span><p><strong>Another story fits clearly better.</strong> Dent only rejects a claim when the gap is large. It ruled out the other driver’s false story in 49 of 100 test crashes.</p></div>
+    <div><span class="stamp no">Story doesn’t fit</span><p><strong>Another story fits clearly better.</strong> Dent only rejects a claim when the gap is large. It ruled out the false story in 49 of the 100 test crashes where one driver really was stopped.</p></div>
   </div>
   <div class="not">
     <h3>What Dent will not do</h3>

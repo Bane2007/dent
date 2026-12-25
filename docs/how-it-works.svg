@@ -10,7 +10,7 @@
 <text x="62" y="222" font-size="15" font-weight="400" fill="#5b616b" >What you tap and drag</text>
 <line x1="62" y1="242" x2="268" y2="242" stroke="#e3e5e9"/>
 <text x="62" y="274" font-size="17" font-weight="400" fill="#3d4148" >Dents on both cars</text>
-<text x="62" y="301" font-size="17" font-weight="400" fill="#3d4148" >Where each car stopped</text>
+<text x="62" y="301" font-size="17" font-weight="400" fill="#3d4148" >Where each car ended up</text>
 <text x="62" y="328" font-size="17" font-weight="400" fill="#3d4148" >On wheels, side or roof</text>
 <text x="62" y="355" font-size="17" font-weight="400" fill="#3d4148" >Road: dry, wet or sandy</text>
 <rect x="330" y="128" width="250" height="270" rx="12" fill="#fff" stroke="#f2a900" stroke-width="2"/>
