@@ -11,6 +11,7 @@ Scripts used to build and test Dent. Run them from the repo root after `npm inst
 | `agree.mjs` | Wider fairness test with the shipped settings: all three vehicle types and roads, plus how often the network and the physics search disagree. | `node research/agree.mjs` |
 | `overlap.mjs` | Checks the limit that stops cars placed on top of each other against simulated endings. | `SEED=40000 N=200 node research/overlap.mjs` |
 | `app-check.js` | Walks the real app in a browser: every step, going back, the example, blocked files. | see the first lines of the file |
+| `glass.mjs` | Would asking where the broken glass landed help? The same crashes with and without the spot where the cars hit. Not in the app. | `node research/glass.mjs` |
 | `flip.mjs` | Counts how simulated cars end up: wheels, side or roof. | `node research/flip.mjs` |
 | `flipfind.mjs` | Checks that the search can find a crash that leaves an SUV on its side or roof. | `node research/flipfind.mjs` |
 | `brain/make-data.mjs` | Simulates crashes, blurs them into what a person would report, and saves training data for the network in `brain/data/` (ignored by git). | `node research/brain/make-data.mjs` (env `N`, `W`, `SEED`) |

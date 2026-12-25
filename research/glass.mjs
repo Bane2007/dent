@@ -1,0 +1,8 @@
+// Would asking where the broken glass landed help? The same crashes with and without the spot where the cars hit, blurred by 0.5 m each way.
+// Not in the app. Plan fixed before running: 10 workers x 15 crashes, seed 93000, shipped search and limits.
+// node research/glass.mjs     env: N crashes per worker (default 15)
+import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads'
+import { makeCase } from './brain/gen.mjs'; import { find } from '../src/infer3d.ts'; import { random } from '../src/engine.ts'
+if (isMainThread) { const N=+(process.env.N??15); const R=(await Promise.all(Array.from({length:10},(_,i)=>new Promise((ok,no)=>new Worker(new URL(import.meta.url),{workerData:{i,N}}).on('message',ok).on('error',no))))).flat()
+ for (const k of ['plain','hit']) { const t={honest:{},false:{}}; let other=0,h=0,best=0; for (const c of R){const m=c[k],b=Math.min(...m); best+=+(m.indexOf(b)===c.truth); for(const i of [0,1]){const v=b>3.2?'doesnt add up':m[i]-b>1?'doesnt fit':m.some((x,j)=>j!==i&&x-b<=1)?'too close':'FITS',g=c.truth===i?'honest':'false'; t[g][v]=(t[g][v]||0)+1; if(c.truth===i){h++; if(b<=3.2&&m[1-i]-b>1)other++}}} console.log(k,JSON.stringify(t),'other claim ruled out',other+'/'+h,'best fit right',best+'/'+R.length) } }
+else { const r=random(93000+workerData.i),q=random(193000+workerData.i),g=()=>Math.sqrt(-2*Math.log(1-q()))*Math.cos(6.283*q()),out=[]; while(out.length<workerData.N){const truth=out.length%3,c=makeCase(r,truth); if(!c||!c.hitAt)continue; const h=[c.hitAt[0]+g()*.5,c.hitAt[1]+g()*.5],K=['A','B','both']; out.push({truth,plain:K.map(k=>find(c.e,k,1,300,6).misfit),hit:K.map(k=>find({...c.e,hit:h},k,1,300,6).misfit)})} parentPort.postMessage(out) }
