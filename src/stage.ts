@@ -107,7 +107,7 @@ export async function loadStreet() {
     const c = new CarMesh(L, W, H, col, st); c.position.set(x, 0, z); c.rotation.y = h; world.add(c) } }
 const comp = new EffectComposer(gl, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 })), bloom = new UnrealBloomPass(new T.Vector2(4, 4), .12, .4, 2.4); comp.addPass(new RenderPass(world, cam)); comp.addPass(bloom); comp.addPass(new OutputPass())
 export const at = new T.Vector3(), eye = new T.Vector3(), toAt = new T.Vector3(), toEye = new T.Vector3()
-export function resize() { const r = Math.min(innerWidth < 700 ? 1.75 : 2, devicePixelRatio); gl.setPixelRatio(r); gl.setSize(innerWidth, innerHeight, false); comp.setPixelRatio(r); comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
+export function resize() { const r = Math.min(innerWidth < 700 ? 1.25 : 2, devicePixelRatio); gl.setPixelRatio(r); gl.setSize(innerWidth, innerHeight, false); comp.setPixelRatio(r); comp.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 /** Put a thing of this width (m) nicely in the free part of the screen. az/el in radians. */
 export function shoot(x: number, z: number, width: number, az: number, el: number, snap = false, lift = 0) {
   const tall = innerHeight > innerWidth, half = Math.tan(cam.fov * Math.PI / 360), d = Math.max(width / 2 / (half * cam.aspect), width * .3 / half) * 1.12, down = d * half * (lift || (tall ? .3 : .24))

@@ -26,7 +26,7 @@ A neural network gives a quick first read. Then a physics search simulates thous
 
 Dent rejects a story only when it fits clearly worse than the best one. If two stories fit about as well, it says "Too close to call", shows how well each of the three stories fits, and suggests adding missed dents or placing the cars more exactly. If no crash it tries ends like the evidence, it says "Something doesn't add up" and asks you to check the dents and positions.
 
-A "Try an example" button on the first screen loads a simulated crash and shows its result at once. Pick Red to see a clear answer.
+A "See an example" button on the first screen loads a simulated crash and shows its result at once. Pick Red to see a clear answer.
 
 Dent does not decide fault. The result is an estimate, not proof.
 

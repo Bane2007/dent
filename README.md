@@ -30,7 +30,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5230. The "Try an example" button on the first screen loads a simulated crash and shows its result at once. Pick Red to see a clear answer.
+Then open http://localhost:5230. The "See an example" button on the first screen loads a simulated crash and shows its result at once. Pick Red to see a clear answer.
 
 `npm run build` writes static files to `dist`, which any static host can serve. No API key and no server are needed.
 
